@@ -2,7 +2,7 @@
 
 Nearly every tonne of ore that goes through a mill leaves tailings behind. If the growth of a tailings dam can be measured from space, it should show how much ore a mine processed before the company reports it. This project tests that on Australian mines.
 
-**Two tests on free satellite images have not found a usable signal.** **Free lidar looks more promising.** It shows the Karlawinda dam rising steadily, but passes are months apart. Paid satellite height models are too coarse for quarterly tonnage at a steady mine.
+**Two tests on free satellite images have not found a usable signal.** **Free lidar looks more promising.** It shows the Karlawinda dam rising steadily, but turning that rise into tonnes failed its first test, and passes are months apart. Paid satellite height models are too coarse for quarterly tonnage at a steady mine.
 
 ## A simple forecast is hard to improve on
 
@@ -50,11 +50,29 @@ ICESat-2 measures heights along narrow lines. Across the five sites, 23 to 39 pa
 
 Since October 2022 the Karlawinda dam has risen about 3.3 m a year. This is a first look, not a test with rules set in advance.
 
-- **The tonnage does not match yet.** The rise over the whole dam at an assumed 1.5 t/m³ gives 5.9 Mt a year, against 4.3 Mt of ore reported. Settled density and the slope of the tailings are both unknown.
 - **Passes are too rare for quarterly figures.** Karlawinda had five usable passes in the four years to September 2026, and Kathleen Valley's dam had none.
 - **Each pass crosses a different part of the dam.** At Gruyere this makes the heights jump by several metres between dates.
 
 Heights for every dam are in `data/results/dam_heights.csv`.
+
+## Turning rise into tonnes
+
+**The planned calibration did not pass.** One number, tonnes per metre of rise, was fitted to passes from August 2022 to August 2024 and used to predict later ones. The [method and limits](decisions/0005-karlawinda-calibration.md) were written down first.
+
+| Fitted up to | Average error, lidar | Average error, steady rate |
+|---|---|---|
+| August 2024, as planned | 28.9% | 7.2% |
+| August 2025, chosen after seeing the data | 8.1% | 8.9% |
+
+The August 2024 pass has only 19 usable points, all on one side of the dam. The others have 61 to 83. Skipping it gives these predictions, counted from August 2025:
+
+| To | Rise | Ore reported | Lidar estimate | Error |
+|---|---|---|---|---|
+| November 2025 | 0.89 m | 1,180 kt | 1,434 kt | +21% |
+| July 2026 | 2.57 m | 4,059 kt | 4,114 kt | +1% |
+| August 2026 | 2.80 m | 4,552 kt | 4,483 kt | -2% |
+
+This suggests lidar may track about a year of milling and not a single quarter. It is one dam and overlapping periods, so it needs testing on mines not used here.
 
 ## Site plans
 
