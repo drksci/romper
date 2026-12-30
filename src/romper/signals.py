@@ -5,6 +5,8 @@ from seeing the future. A signal with no confirmed date is left out.
 """
 
 import re
+from itertools import pairwise
+from typing import Any
 
 import pandas as pd
 
@@ -28,21 +30,22 @@ def operating_surprise(reported: pd.DataFrame, registry: Registry) -> pd.DataFra
     rows = []
     for site in registry.sites.values():
         q = reported[reported.site == site.key].sort_values("quarter")
-        for prev, now in zip(q.iloc[:-1].itertuples(), q.iloc[1:].itertuples(), strict=True):
-            step = pd.Period(now.quarter, freq="Q") - pd.Period(prev.quarter, freq="Q")
+        quarters: list[dict[str, Any]] = q.to_dict("records")  # type: ignore[assignment]
+        for prev, now in pairwise(quarters):
+            step = pd.Period(now["quarter"], freq="Q") - pd.Period(prev["quarter"], freq="Q")
             if step.n != 1:
                 continue
-            ends = [str(pd.Period(x.quarter, freq="Q").end_time.date()) for x in (prev, now)]
+            ends = [str(pd.Period(x["quarter"], freq="Q").end_time.date()) for x in (prev, now)]
             before, after = site.owners(ends[0]), site.owners(ends[1])
             for entity in before.keys() & after.keys():
                 rows.append(
                     {
-                        "known_at": published(now.source),
+                        "known_at": published(now["source"]),
                         "entity": entity,
-                        "period": now.quarter,
-                        "prev": before[entity] * prev.ore_milled_kt,
-                        "now": after[entity] * now.ore_milled_kt,
-                        "source": now.source,
+                        "period": now["quarter"],
+                        "prev": before[entity] * prev["ore_milled_kt"],
+                        "now": after[entity] * now["ore_milled_kt"],
+                        "source": now["source"],
                     }
                 )
     table = pd.DataFrame(rows).dropna(subset=["known_at"])

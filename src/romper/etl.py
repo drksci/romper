@@ -158,8 +158,8 @@ def build(repo: Path, out: Path, state: Path) -> None:
         names = [x.name.split("/")[1] for x in shapes]
         mine = reported[reported.site == s.key].sort_values("quarter")
         rows = [
-            {"quarter": r.quarter, "kt": float(r.ore_milled_kt), "source": r.source}
-            for r in mine.itertuples()
+            {"quarter": r["quarter"], "kt": float(r["ore_milled_kt"]), "source": r["source"]}
+            for r in mine.to_dict("records")
         ]
         files = {f"sites/{s.id}.md": site_page(s, rows, names)}
         for x in shapes:
