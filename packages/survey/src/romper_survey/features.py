@@ -9,8 +9,8 @@ from numpy.typing import NDArray
 from rasterio.transform import from_bounds, rowcol
 from rasterio.warp import transform
 
-from romper.activity import changed, chip_grid, composites, rasterise
-from romper.plan import Evidence, Plan, Shape, Support
+from romper_survey.activity import changed, chip_grid, composites, rasterise
+from romper_survey.plan import Evidence, Plan, Shape, Support
 
 WINDOW = 4  # quarters looked back over
 LIDAR_WINDOW = 8  # quarters of lidar passes used, because passes are rare

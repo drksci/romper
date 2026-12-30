@@ -8,8 +8,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-
-from romper import activity
+from romper_survey import activity
 
 site, out = sys.argv[1:3]
 c0, c1, r0, r1 = map(int, sys.argv[3:7])

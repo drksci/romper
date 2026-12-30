@@ -1,7 +1,6 @@
 import pytest
-
-from romper import readings
-from romper.plan import Plan
+from romper_survey import readings
+from romper_survey.plan import Plan
 
 
 def reading(label="pit", confidence=0.8, ring=None):

@@ -13,9 +13,9 @@ from typing import Any
 from rasterio.transform import from_bounds
 from rasterio.warp import transform_geom
 
-from romper.activity import chip_grid
-from romper.features import quarter_end
-from romper.plan import LABELS, Evidence, Plan, Shape
+from romper_survey.activity import chip_grid
+from romper_survey.features import quarter_end
+from romper_survey.plan import LABELS, Evidence, Plan, Shape
 
 SIZE = 500  # pixels along one side of a site image
 MAX_CONFIDENCE = 0.97

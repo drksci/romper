@@ -5,8 +5,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-
-from romper import activity, plan
+from romper_survey import activity, plan
 
 COLOURS = dict(
     zip(plan.LABELS, ("cyan", "yellow", "magenta", "blue", "white", "lime"), strict=True)

@@ -2,8 +2,7 @@
 
 import numpy as np
 import pandas as pd
-
-from romper import activity
+from romper_survey import activity
 
 rows = pd.read_csv("data/results/dam_signals.csv")
 

@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from romper import plan
+from romper_survey import plan
 
 LOW = {"pit": -999.0, "dump": 5.0, "tailings": 2.0, "works": -5.0, "water": -5.0}
 HIGH = {"pit": -5.0, "dump": 999.0, "tailings": 999.0, "works": 5.0, "water": 5.0}

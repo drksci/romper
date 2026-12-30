@@ -1,10 +1,9 @@
 from pathlib import Path
 
 import pytest
+from romper_survey import plant, truth
 
-from romper import plant, truth
-
-DATA = Path(__file__).parent.parent / "data"
+DATA = Path(__file__).parents[3] / "data"
 
 
 @pytest.fixture

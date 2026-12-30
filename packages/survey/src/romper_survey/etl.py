@@ -9,8 +9,10 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from romper import okf, plan, registry, signals, truth
-from romper.registry import Entity, Operation
+from romper_core import okf, registry
+from romper_core.registry import Entity, Operation
+
+from romper_survey import plan, signals, truth
 
 REPO = "https://github.com/drksci/romper/blob"
 GENERATED = ("sites", "entities", "signals")

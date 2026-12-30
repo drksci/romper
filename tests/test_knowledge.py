@@ -5,9 +5,11 @@ from pathlib import Path
 import pandas as pd
 import pytest
 import requests
-
-from romper import eodhd, etl, okf, registry, signals, trade
-from romper.registry import Entity, Interest, Operation, Registry
+from romper_core import okf, registry
+from romper_core.registry import Entity, Interest, Operation, Registry
+from romper_survey import etl, signals
+from romper_trader import prices as eodhd
+from romper_trader import trade
 
 REPO = Path(__file__).parent.parent
 ASX = "https://announcements.asx.com.au/asxpdf/{}/pdf/x.pdf"

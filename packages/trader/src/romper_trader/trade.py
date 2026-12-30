@@ -6,8 +6,7 @@ from typing import Any
 
 import pandas as pd
 import yaml
-
-from romper import okf
+from romper_core import okf
 
 
 def load_rule(bundle: Path, name: str) -> tuple[dict[str, Any], str]:

@@ -9,8 +9,7 @@ from itertools import pairwise
 from typing import Any
 
 import pandas as pd
-
-from romper.registry import Registry
+from romper_core.registry import Registry
 
 COLUMNS = ["known_at", "entity", "signal", "period", "value", "method", "source"]
 

@@ -11,7 +11,7 @@ import rasterio
 import requests
 from scipy.ndimage import map_coordinates
 
-from romper.sites import Site
+from romper_survey.sites import Site
 
 URL = "https://openaltimetry.earthdatacloud.nasa.gov/data/api/icesat2"
 CMR = "https://cmr.earthdata.nasa.gov/search/granules.json"

@@ -5,8 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from rasterio.warp import transform
-
-from romper import activity, truth
+from romper_survey import activity, truth
 
 CENTRE = (279, 355)  # image pixels
 RADIUS_M = 500

@@ -5,23 +5,12 @@ import json
 from pathlib import Path
 
 import pandas as pd
+from romper_core import okf, registry
+from romper_trader import prices as eodhd
+from romper_trader import trade
 
-from romper import (
-    activity,
-    eodhd,
-    etl,
-    features,
-    icesat2,
-    mines,
-    okf,
-    plan,
-    readings,
-    registry,
-    sentinel2,
-    trade,
-    truth,
-)
-from romper.sites import SITES
+from romper_survey import activity, etl, features, icesat2, mines, plan, readings, sentinel2, truth
+from romper_survey.sites import SITES
 
 FIRST_TEST_SITES = ("karlawinda", "pilgangoora")
 FIRST_TEST_END = "2025Q3"

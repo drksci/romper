@@ -14,7 +14,7 @@ from rasterio.enums import Resampling
 from rasterio.warp import transform
 from rasterio.windows import from_bounds
 
-from romper.sites import Site
+from romper_survey.sites import Site
 
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
 TOKEN = "https://planetarycomputer.microsoft.com/api/sas/v1/token/sentinel-2-l2a"  # noqa: S105

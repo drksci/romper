@@ -1,11 +1,10 @@
 from pathlib import Path
 
 import pytest
+from romper_survey import features, plan
+from romper_survey.plan import Evidence, Plan, Shape
 
-from romper import features, plan
-from romper.plan import Evidence, Plan, Shape
-
-PLANS = sorted((Path(__file__).parent.parent / "data" / "plans").glob("*.geojson"))
+PLANS = sorted((Path(__file__).parents[3] / "data" / "plans").glob("*.geojson"))
 
 
 def shape(name="s/1", known="2024-03-31", x=1.0, replaces=()):

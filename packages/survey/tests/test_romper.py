@@ -4,11 +4,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from romper_survey import activity, cli, error_budget, icesat2, mines, sentinel2, truth
+from romper_survey.sites import SITES
 
-from romper import activity, cli, error_budget, icesat2, mines, sentinel2, truth
-from romper.sites import SITES
-
-DATA = Path(__file__).parents[1] / "data"
+DATA = Path(__file__).parents[3] / "data"
 
 
 def item(date: str, cloud: float, baseline: str = "05.00") -> dict:
@@ -216,7 +215,7 @@ def test_dam_signal_subtracts_control(tmp_path):
 
 
 def test_event_list_is_big_enough_and_split_by_mine():
-    table = truth.events(Path(__file__).parent.parent / "data" / "truth" / "events.csv")
+    table = truth.events(Path(__file__).parents[3] / "data" / "truth" / "events.csv")
     assert (table.days_unsure <= 31).sum() >= 15
     for _, half in table.groupby("split"):
         assert set(half.event) == {"start", "stop"}
