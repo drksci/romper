@@ -1,0 +1,44 @@
+facility,name,event,week
+LU-CLPS,Cape Lambert Power Station,stop,2023-07-10
+LU-CLPS,Cape Lambert Power Station,start,2023-08-28
+LU-MTKEITH,Mount Keith Power Station,stop,2024-10-14
+LU-MURRIN,Murrin Murrin Nickel Cobalt Project,stop,2021-05-24
+LU-MURRIN,Murrin Murrin Nickel Cobalt Project,start,2021-06-14
+LU-MURRIN,Murrin Murrin Nickel Cobalt Project,stop,2026-09-14
+LU-MURRIN,Murrin Murrin Nickel Cobalt Project,start,2026-10-05
+LU-PARKPS,Parkeston Power Station,stop,2022-01-03
+LU-PARKPS,Parkeston Power Station,start,2022-06-13
+LU-PARKPS,Parkeston Power Station,stop,2022-09-19
+LU-PARKPS,Parkeston Power Station,start,2022-10-03
+LU-PARKPS,Parkeston Power Station,stop,2022-12-12
+LU-PARKPS,Parkeston Power Station,start,2024-01-15
+LU-PARKPS,Parkeston Power Station,stop,2024-03-25
+LU-PARKPS,Parkeston Power Station,start,2024-06-03
+LU-PARKPS,Parkeston Power Station,stop,2024-07-01
+LU-PARKPS,Parkeston Power Station,start,2024-12-02
+LU-PARKPS,Parkeston Power Station,stop,2025-03-31
+LU-PARKPS,Parkeston Power Station,start,2026-06-29
+LU-SINOIRN,Sino Iron Project Power Station,stop,2024-10-14
+LU-SINOIRN,Sino Iron Project Power Station,start,2024-10-28
+LU-SINOIRN,Sino Iron Project Power Station,stop,2026-08-24
+LU-SINOIRN,Sino Iron Project Power Station,start,2026-09-21
+LU-SOPWRST,Solomon Power Station,stop,2025-02-10
+LU-SOPWRST,Solomon Power Station,start,2025-02-24
+LU-SOPWRST,Solomon Power Station,stop,2026-02-09
+LU-SOPWRST,Solomon Power Station,start,2026-02-23
+LU-SOPWRST,Solomon Power Station,stop,2026-08-17
+LU-SOPWRST,Solomon Power Station,start,2026-08-31
+LU-TLFGOLD,Telfer Gold Mine,stop,2021-02-22
+LU-TLFGOLD,Telfer Gold Mine,start,2021-03-08
+LU-TLFGOLD,Telfer Gold Mine,stop,2023-12-25
+LU-TLFGOLD,Telfer Gold Mine,start,2024-02-12
+LU-TLFGOLD,Telfer Gold Mine,stop,2024-04-15
+LU-TLFGOLD,Telfer Gold Mine,start,2024-09-16
+LU-TLFGOLD,Telfer Gold Mine,stop,2024-11-18
+LU-TLFGOLD,Telfer Gold Mine,start,2024-12-02
+LU-TLFGOLD,Telfer Gold Mine,stop,2025-07-14
+LU-TLFGOLD,Telfer Gold Mine,start,2025-07-28
+LU-TLFGOLD,Telfer Gold Mine,stop,2026-07-20
+LU-TLFGOLD,Telfer Gold Mine,start,2026-08-03
+LU-YURRALI,Yurrali Maya Power Station,stop,2019-12-30
+LU-YURRALI,Yurrali Maya Power Station,start,2020-01-13

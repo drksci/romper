@@ -11,3 +11,4 @@ data/s2/
 data/is2/
 .env
 .DS_Store
+data/cache/

@@ -10,13 +10,14 @@ Rule, fixed before any light was read:
   passes either limit, because nothing was reported then.
 - Before a start, or after a stop, the mine must have at least 4 usable months in each half.
 
-    uv run --with h5py --with fsspec --with aiohttp python scripts/night_lights.py --fetch
+    uv run --with h5py python scripts/night_lights.py --fetch
     uv run python scripts/night_lights.py
 
 Fetching needs EARTHDATA_TOKEN in the environment.
 """
 
 import argparse
+import io
 import os
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -67,18 +68,50 @@ def granules(lon: float, lat: float, event: pd.Period) -> list[tuple[str, str]]:
     return sorted(out.items())
 
 
+class RemoteFile(io.RawIOBase):
+    """Reads parts of a file over HTTP. Every request has a time limit, so none can hang."""
+
+    def __init__(self, url: str, headers: dict[str, str]) -> None:
+        self.at = 0
+        self.session = requests.Session()
+        first = self.session.get(url, headers={**headers, "Range": "bytes=0-0"}, timeout=30)
+        first.raise_for_status()
+        self.url = first.url  # the signed link, so later reads skip the login step
+        self.size = int(first.headers["Content-Range"].split("/")[1])
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self.at
+
+    def seek(self, offset: int, whence: int = 0) -> int:
+        self.at = offset + (0, self.at, self.size)[whence]
+        return self.at
+
+    def readinto(self, buffer: Any) -> int:
+        end = min(self.at + len(buffer), self.size)
+        if end <= self.at:
+            return 0
+        part = {"Range": f"bytes={self.at}-{end - 1}"}
+        r = self.session.get(self.url, headers=part, timeout=30)
+        r.raise_for_status()
+        buffer[: len(r.content)] = r.content
+        self.at += len(r.content)
+        return len(r.content)
+
+
 def light(job: tuple[str, float, float, str, str]) -> tuple[str, str, float, int] | None:
-    import fsspec
     import h5py
 
     mine, lon, lat, month, url = job
     headers = {"Authorization": f"Bearer {os.environ[TOKEN]}"}
     for attempt in range(3):
         try:
-            with (
-                fsspec.open(url, headers=headers, block_size=2**18).open() as remote,
-                h5py.File(remote) as f,
-            ):
+            with h5py.File(io.BufferedReader(RemoteFile(url, headers), 2**18)) as f:
                 grid: Any = f["HDFEOS/GRIDS/VIIRS_Grid_DNB_2d/Data Fields"]
                 lats, lons = grid["lat"][:], grid["lon"][:]
                 reach = OUTER_KM / KM_PER_DEGREE * 1.3

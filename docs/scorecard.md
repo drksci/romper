@@ -2,6 +2,44 @@
 
 Every experiment gets one row here, whether it worked or not. The question is always the same: **does this tell us something that moves the share price, before the next report?**
 
+## Scores against the marks
+
+🟢 **Proven** goes on to be tested against the news. 🟡 **Promising** earns one improved retest, never a trade. 🔴 **Not shown** is dropped, or the question changes. ⚪ is not measured. A method's grade is its worst mark.
+
+| Method | Measure | Score | 🟡 Promising | 🟢 Proven | Mark |
+|---|---|---|---|---|---|
+| **Night lights** | Events found | **31%** (5 of 16) | 50% | 70% | 🔴 |
+| | False alarms a year | **0.27** | 2 or fewer | 1 or fewer | 🟢 |
+| **Dam water** | Events found | **36%** (5 of 14) | 50% | 70% | 🔴 |
+| | False alarms a year | **0.40** | 2 or fewer | 1 or fewer | 🟢 |
+| **Rain alone** (control) | Events found | **44%** (7 of 16) | 50% | 70% | 🔴 |
+| | False alarms a year | **1.77** | 2 or fewer | 1 or fewer | 🟡 |
+| **Change on the dam** | Odds the link to tonnes is chance | **8.1%** | 10% | 5% | 🟡 |
+| | Forecast error | **10.4%** | 9.3% | 9.3% | 🔴 |
+| **Colour** | Correct at unseen mines | **60%** | 65% | 75% | 🔴 |
+| | Correct at the worst mine | **52%** | 55% | 65% | 🔴 |
+| **Knowing tonnes perfectly** | Trades won | **25%** (1 of 4) | 50% | 60% | ⚪ too few |
+| | Average profit | **-11.4%** | above 0% | 2% | ⚪ too few |
+| **Tonnage surprises at gold producers** | Quarters with a 10% surprise | **2** of 18 | 10 | 15 | 🔴 |
+| **Gas use** (Telfer) | Direction of tonnes right | **72%** (18 of 25) | 60% | 70% | 🟢 |
+| | Odds the link to tonnes is chance | **0.01%** | 10% | 5% | 🟢 |
+| | Shutdowns where gas fell 30% | **50%** (2 of 4) | 50% | 70% | 🟡 |
+| **Radar stillness, tyre tracks** | Events found | not tested | 50% | 70% | ⚪ |
+
+The Proven marks were set before the results. The Promising marks were added on 30 December 2026, after these results were known, so they only decide what gets a second try. All scores are from setup mines, and Proven in full needs the unseen mines.
+
+Gas use comes from the [Gas Bulletin Board (WA)](https://gbbwa.aemo.com.au), published by AEMO.
+
+**Gas use, checks made after the score:** guessing from the time of year alone gets the direction right in 19 of 25 quarters, so 72% is not evidence by itself. With the time of year removed, the link to tonnes is still strong (0.80). Forecast error is 7.9%, against 10.9% for repeating last quarter and 7.4% for the average so far. All of it is one mine.
+
+**Tonnage surprises:** the test was to see whether a 10% surprise in ore milled moved the share price. At five ASX gold producers over the last year, ore milled moved that much in 2 of 18 quarters, so the test stopped before any price was looked up. Gold output moved that much in 6 of 19. The list of companies dates from November 2022, only 7 of the 12 were searched, and some first announcement dates are unconfirmed. Facts are in `data/truth/production_surprises.csv`.
+
+**Night lights and dam water, all years:** both were scored again on 2018 to 2026 with their rules unchanged. Night lights went from 6 of 9 under its own first rule to 5 of 16 under the shared rule. Dam water went from 4 of 9 to 5 of 14, and its false alarms rose from 0.15 to 0.40 a year. Neither finds more events than rain alone, though both raise far fewer false alarms.
+
+**A clue, not a result:** six of the ten start-ups had a night-light increase in the nine months before them. This was noticed after scoring, so it needs a rule of its own and mines not used here.
+
+## Every experiment
+
 | # | Experiment | Rule set first? | Sample | Result | Before the news? | Decision |
 |---|---|---|---|---|---|---|
 | 1 | Whole-mine change against tonnes | Yes | 2 mines, 21 quarters | No reliable link | – | Dropped |
@@ -12,8 +50,12 @@ Every experiment gets one row here, whether it worked or not. The question is al
 | 6 | Rain alone, the control for 4 | Yes | 16 events, 10 mines | 7 of 16 found. 1.77 false alarms a year | – | The bar to beat |
 | 7 | Colour: tailings or earthworks? | Yes | 5 mines | 60% at unseen mines, needed 75%. Chance is 50% | – | Failed. Up to 95% when trained on the same mine |
 | 8 | Perfect knowledge of tonnes | Yes | 4 trades | 1 of 4 won | – | **Too few to judge.** Widen before measuring more tonnes |
+| 9 | Gas use against tonnes and shutdowns | Yes | Telfer, 28 quarters; 4 shutdowns | 18 of 25 directions right, but the season alone gets 19. 2 of 4 shutdowns found | Yes, about 20 days before the report | Watch Telfer. Use as truth for other methods |
+| 10 | Do tonnage surprises move prices? | Yes | 5 companies, 18 quarters | 2 surprises, needed 10. No prices read | – | Stopped. Look at events instead |
+| 11 | Dam water, 2018 to 2026 | Rule fixed after row 4 | 14 events, 9 mines | 5 of 14 found. 0.40 false alarms a year | No, 6 days after | Not shown |
+| 12 | Night lights, 2018 to 2026 | Yes | 16 events, 10 mines | 5 of 16 found. 0.27 false alarms a year | Starts sometimes, stops no | Not shown. Test early brightening under a new rule |
 
-Rows 4 and 6 use the shared scoring code. Row 5 still uses its own first rule, and will be replaced when nine years of lights have been read.
+Rows 4, 6, 11 and 12 use the shared scoring code. Row 5 used its own first rule, and row 12 replaces it.
 
 ## How often dam water needs an image
 
