@@ -18,3 +18,7 @@
 8. **Mines:** every study mine with at least six matched quarters is included. Exclusions are listed with the reason.
 
 All results are published. A change to these rules needs a new record.
+
+## Outcome
+
+Run once on 30 December 2026. Neither the main test nor the usefulness test passed. See [findings](../index.md#dam-outline-test).
