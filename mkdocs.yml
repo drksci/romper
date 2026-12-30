@@ -24,6 +24,7 @@ nav:
   - Method: method.md
   - Test plan: test-plan.md
   - Dam water: dam-water.md
+  - Night lights: night-lights.md
   - Architecture: architecture.md
   - Decisions:
       - Open data first: decisions/0001-open-data-first.md

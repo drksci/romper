@@ -30,7 +30,7 @@ Gate 3 uses the trader in [decision 6](decisions/0006-knowledge-bundle.md), and 
 | | Method | Question it answers | Data | Status |
 |---|---|---|---|---|
 | **A** | Dam wetness | Is fresh tailings arriving, and at which dam? | Sentinel-2, 10–20 m | **[First look done](dam-water.md).** Sees some starts, few stops |
-| **K** | Night lights | Has the plant or camp gone dark? | NASA Black Marble, nightly, about 500 m | **Test next** |
+| **K** | Night lights | Has the plant or camp gone dark? | NASA Black Marble, about 500 m | **[First look done](night-lights.md).** Confirms stops, shows building before starts |
 | **B** | Radar disturbance | Did the ground change between two passes? | Sentinel-1 | **Test now** |
 | **C** | Digging | Are the pit, dumps and stockpiles changing? | Sentinel-2, 10 m | Next |
 | **D** | Wall raises | When was a dam wall raised? | Sentinel-2, 10 m | Next |
@@ -50,7 +50,7 @@ Gate 3 uses the trader in [decision 6](decisions/0006-knowledge-bundle.md), and 
 | Stage | Idea | Why | Covers |
 |---|---|---|---|
 | 1 | Dam water | Free, and strong at some starts | Starts |
-| 1 | Night lights | Free and nightly. A closed plant and camp may go dark | Stops |
+| 1 | [Night lights](night-lights.md) (done) | Free and nightly. Three of three closed mines went dark | Stops, and building before starts |
 | 1 | Heat | Free. Suits kilns and smelters more than gold plants | Sites with furnaces |
 | 2 | Radar disturbance | Sees through cloud. Trucks and wet tailings change the surface | Cloudy sites, digging |
 | 2 | Drying of the tailings beach | The beach may dry while the pond stays | Stops with a lasting pond |
