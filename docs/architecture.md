@@ -35,6 +35,7 @@ The two published backtests use their own fixed outlines and do not read the pla
 | `readings` | Adds a reader's outlines and labels to a plan |
 | `features` | Measures each outline from imagery and lidar |
 | `registry` | Listed companies, sites and dated ownership |
+| `plant` | Dated plant models and the most ore a site can mill |
 | `okf` | Reads, writes and checks knowledge pages |
 | `etl` | Builds the knowledge bundle |
 | `signals` | The one table the trader reads |

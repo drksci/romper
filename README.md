@@ -36,6 +36,7 @@ uv run romper mines                         # refresh mine locations
 | `data/truth` | Reported quarterly tonnages, each with its source |
 | `registry` | Listed companies, their sites and dated ownership |
 | `knowledge` | Open Knowledge Format bundle. Only `rules` and `references` are edited by hand |
+| `data/plants` | Dated plant models: equipment, flows, capacity and sources |
 | `data/plans` | One versioned GeoJSON survey plan per site |
 | `data/results` | Backtest output |
 | `scripts` | Figure generation |
