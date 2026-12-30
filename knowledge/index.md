@@ -7,6 +7,7 @@ description: Listed companies, the sites they operate, what satellites show ther
 # Contents
 
 * [entities](entities/index.md)
+* [outcomes](outcomes/index.md)
 * [references](references/index.md)
 * [rules](rules/index.md)
 * [runs](runs/index.md)
