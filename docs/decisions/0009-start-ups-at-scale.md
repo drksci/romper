@@ -70,3 +70,16 @@ Stops are scored the same way but reported as a second result. A pass shows only
 - **Main sample now:** 41 starts at 31 mines. The mark of 49 stands. Another 24 starts can join if their location is confirmed from daytime images. That check comes before scoring and does not look at lights.
 - Monthly light is the main test, as first written. Nightly light is a separate test with its own rule.
 - **Locations checked on daytime images** the same day: 16 of 20 show the mine within about 1.5 km of the point. Amaam North and Ardmore are too far off, and Lewis and Poplar Grove are unclear, so those four are left out. **Final main sample: 62 starts at 45 mines.**
+
+## Result, 31 December 2026: not shown
+
+| | Needed for Promising | Result (95% range) | By chance |
+|---|---|---|---|
+| Starts found | 50% | 31 of 61, 51% (38% to 64%) | 22% |
+| Known before the start | 30% | 14 of 61, 23% (13% to 34%) | 16% |
+| False alarms per mine a year | 2 or fewer | 0.27 | |
+| Odds of luck, found | under 1% | 0.05% | |
+
+Lights do respond when a mine starts, but usually too late: the middle alert is known 29 days after the start. Alerts known before the start were not clearly better than chance (odds of luck 8.7%). Stops were found 8 times in 54, never early. Sixty control sites gave 0.19 alerts a year.
+
+One start (Andy Well, 2013) was left out for too little earlier light. Nechalacho was moved 2.9 km to its pit before scoring, and 33 more locations were confirmed on daytime images. Size and output links were not worked out.

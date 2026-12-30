@@ -17,7 +17,6 @@ Rule, fixed before any result was seen:
 import json
 import sys
 from pathlib import Path
-from typing import Final
 
 import numpy as np
 import pandas as pd
@@ -48,7 +47,7 @@ def place(site: str, p: pd.DataFrame) -> pd.DataFrame:
     drawn = rasterize(draw, out_shape=shape, transform=grid, dtype="int16")
     apart = ndimage.distance_transform_edt(drawn == 0) * CELL
     r, c = ((top - y) / CELL).astype(int), ((x - left) / CELL).astype(int)
-    names = np.array(["", *(f["properties"]["id"] for f in features)])
+    names = np.array(["", *(f["properties"]["name"] for f in features)])
     labels = np.array(["", *(f["properties"]["label"] for f in features)])
     patch = pd.Series(x // PATCH).astype(int).astype(str) + "_"
     patch += pd.Series(y // PATCH).astype(int).astype(str)

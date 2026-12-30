@@ -159,7 +159,7 @@ def main() -> None:
         .to_string(index=False, header=False)
         .replace("\n", "; "),
     )
-    e["counts"] &= enough
+    e["counts"] &= np.array(enough)
     ours = e[e.counts & e.site.isin(main_sites)]
     starts = ours[ours.event == "start"]
     h = score("STARTS, main sample", a, starts, e, cover)
