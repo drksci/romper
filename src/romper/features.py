@@ -52,7 +52,7 @@ def height_support(metres: float) -> Support:
     if metres >= 5:
         return {"tailings": 1.5, "dump": 1.5, "pit": -2.0, "ground": -2.0}
     if abs(metres) <= 2:
-        return {"ground": 1.0, "works": 0.5, "pit": -2.0, "dump": -1.5}
+        return {"ground": 0.5, "works": 0.5}  # may also be older than the reference surface
     return {}
 
 
