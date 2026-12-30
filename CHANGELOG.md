@@ -30,3 +30,4 @@
 - One scorecard, sample and scoring code for every experiment.
 - The plan now starts from whether knowing something would pay. Quarterly tonnes from height is dropped.
 - Share prices from Yahoo Finance first, with EODHD as the backup: about 12 years of history instead of one.
+- Test of what caused the biggest share moves, rules set in advance. Early site events explained 1 of 60.
