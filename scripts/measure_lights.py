@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 import requests
-from night_lights import CMR, COLLECTION, light
+from night_lights import CMR, COLLECTION, lights
 
 OUT = Path("data/measurements/night-lights.csv")
 WORKERS = 6
@@ -31,7 +31,9 @@ def links(p) -> list[tuple[str, float, float, str, str]]:
     out = {}
     for g in r.json()["feed"]["entry"]:
         month = pd.Timestamp(g["time_start"]).strftime("%Y-%m")
-        out[month] = next(x["href"] for x in g["links"] if x["href"].startswith("https"))
+        out[month] = next(
+            x["href"] for x in g["links"] if x["href"].startswith("https")
+        )
     return [(p.site, p.lon, p.lat, m, url) for m, url in sorted(out.items())]
 
 
@@ -41,24 +43,30 @@ def give_up(*_) -> None:
 
 def read(jobs):
     signal.signal(signal.SIGALRM, give_up)
-    rows = []
-    for job in jobs:
-        for _ in range(3):
-            signal.alarm(SECONDS)
-            try:
-                rows.append(light(job))
-                break
-            except TimeoutError:
-                continue
-            finally:
-                signal.alarm(0)
-    return [r for r in rows if r]
+    for _ in range(3):
+        signal.alarm(SECONDS)
+        try:
+            return lights(jobs)
+        except TimeoutError:
+            continue
+        finally:
+            signal.alarm(0)
+    print(f"{jobs[0][3]} {len(jobs)} mines failed: too slow")
+    return []
 
 
 def main() -> None:
-    saved = pd.read_csv(OUT) if OUT.exists() else pd.DataFrame(columns=["site", "date", "value"])
-    have = set(zip(saved.site, saved.date.str[:7], strict=True)) if len(saved) else set()
-    todo = [j for p in pd.read_csv("data/truth/panel.csv").itertuples() for j in links(p)]
+    saved = (
+        pd.read_csv(OUT)
+        if OUT.exists()
+        else pd.DataFrame(columns=["site", "date", "value"])
+    )
+    have = (
+        set(zip(saved.site, saved.date.str[:7], strict=True)) if len(saved) else set()
+    )
+    todo = [
+        j for p in pd.read_csv("data/truth/panel.csv").itertuples() for j in links(p)
+    ]
     todo = [j for j in todo if (j[0], j[3]) not in have]
     by_file: dict[str, list] = {}
     for j in todo:
@@ -69,7 +77,9 @@ def main() -> None:
         futures = [pool.submit(read, jobs) for jobs in by_file.values()]
         for n, f in enumerate(as_completed(futures)):
             for site, month, value, _ in f.result():
-                rows.append([site, str(pd.Period(month, freq="M").end_time.date()), value])
+                rows.append(
+                    [site, str(pd.Period(month, freq="M").end_time.date()), value]
+                )
             if n % 10 == 0 or n == len(futures) - 1:
                 table = pd.DataFrame(rows, columns=["site", "date", "value"])
                 table.sort_values(["site", "date"]).to_csv(OUT, index=False)

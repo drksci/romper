@@ -74,7 +74,9 @@ class RemoteFile(io.RawIOBase):
     def __init__(self, url: str, headers: dict[str, str]) -> None:
         self.at = 0
         self.session = requests.Session()
-        first = self.session.get(url, headers={**headers, "Range": "bytes=0-0"}, timeout=30)
+        first = self.session.get(
+            url, headers={**headers, "Range": "bytes=0-0"}, timeout=30
+        )
         first.raise_for_status()
         self.url = first.url  # the signed link, so later reads skip the login step
         self.size = int(first.headers["Content-Range"].split("/")[1])
@@ -104,37 +106,59 @@ class RemoteFile(io.RawIOBase):
         return len(r.content)
 
 
-def light(job: tuple[str, float, float, str, str]) -> tuple[str, str, float, int] | None:
-    import h5py
-
-    mine, lon, lat, month, url = job
-    headers = {"Authorization": f"Bearer {os.environ[TOKEN]}"}
-    for attempt in range(3):
-        try:
-            with h5py.File(io.BufferedReader(RemoteFile(url, headers), 2**18)) as f:
-                grid: Any = f["HDFEOS/GRIDS/VIIRS_Grid_DNB_2d/Data Fields"]
-                lats, lons = grid["lat"][:], grid["lon"][:]
-                reach = OUTER_KM / KM_PER_DEGREE * 1.3
-                rows = np.flatnonzero(abs(lats - lat) < reach)
-                cols = np.flatnonzero(abs(lons - lon) < reach)
-                box = np.s_[rows[0] : rows[-1] + 1, cols[0] : cols[-1] + 1]
-                data = grid[LAYER]
-                raw = data[box].astype(float)
-                raw[raw == float(np.ravel(data.attrs["_FillValue"])[0])] = np.nan
-                scale = float(np.ravel(data.attrs.get("scale_factor", 1.0))[0])
-            break
-        except (OSError, ValueError, requests.RequestException) as error:
-            if attempt == 2:
-                print(f"{mine} {month} failed: {type(error).__name__}")
-                return None
+def glow(
+    field: Any, job: tuple[str, float, float, str, str]
+) -> tuple[str, str, float, int]:
+    """Light of one mine above its surroundings, from an open file."""
+    mine, lon, lat, month, _ = job
+    lats, lons = field["lat"], field["lon"]
+    reach = OUTER_KM / KM_PER_DEGREE * 1.3
+    rows = np.flatnonzero(abs(lats - lat) < reach)
+    cols = np.flatnonzero(abs(lons - lon) < reach)
+    box = np.s_[rows[0] : rows[-1] + 1, cols[0] : cols[-1] + 1]
+    data = field["data"]
+    raw = data[box].astype(float)
+    raw[raw == float(np.ravel(data.attrs["_FillValue"])[0])] = np.nan
+    scale = float(np.ravel(data.attrs.get("scale_factor", 1.0))[0])
     north = (lats[rows] - lat)[:, None] * KM_PER_DEGREE
     east = (lons[cols] - lon)[None, :] * KM_PER_DEGREE * np.cos(np.radians(lat))
     km = np.hypot(north, east)
     near, ring = km <= MINE_KM, (km >= INNER_KM) & (km <= OUTER_KM)
     if np.isfinite(raw[near]).mean() < 0.8 or np.isfinite(raw[ring]).mean() < 0.5:
         return mine, month, float("nan"), int(near.sum())
-    glow = (raw[near] - np.nanmedian(raw[ring])) * scale
-    return mine, month, round(max(float(np.nansum(glow)), 0.0), 2), int(near.sum())
+    extra = (raw[near] - np.nanmedian(raw[ring])) * scale
+    return mine, month, round(max(float(np.nansum(extra)), 0.0), 2), int(near.sum())
+
+
+def lights(
+    jobs: list[tuple[str, float, float, str, str]],
+) -> list[tuple[str, str, float, int]]:
+    """Every mine in one file, which is opened once."""
+    import h5py
+
+    headers = {"Authorization": f"Bearer {os.environ[TOKEN]}"}
+    for attempt in range(3):
+        try:
+            with h5py.File(
+                io.BufferedReader(RemoteFile(jobs[0][4], headers), 2**18)
+            ) as f:
+                grid: Any = f["HDFEOS/GRIDS/VIIRS_Grid_DNB_2d/Data Fields"]
+                field = {
+                    "lat": grid["lat"][:],
+                    "lon": grid["lon"][:],
+                    "data": grid[LAYER],
+                }
+                return [glow(field, job) for job in jobs]
+        except (OSError, ValueError, requests.RequestException) as error:
+            if attempt == 2:
+                print(f"{jobs[0][3]} {len(jobs)} mines failed: {type(error).__name__}")
+    return []
+
+
+def light(
+    job: tuple[str, float, float, str, str],
+) -> tuple[str, str, float, int] | None:
+    return next(iter(lights([job])), None)
 
 
 def fetch() -> None:
@@ -157,7 +181,10 @@ def main() -> None:
     series = pd.read_csv(SERIES)
     for mine, (_, _, event, month) in EVENTS.items():
         g = series[series.mine == mine].dropna()
-        ago = pd.PeriodIndex(g.month, freq="M").astype("int64") - pd.Period(month, freq="M").ordinal
+        ago = (
+            pd.PeriodIndex(g.month, freq="M").astype("int64")
+            - pd.Period(month, freq="M").ordinal
+        )
         parts = {
             "earlier": g.light[(ago >= -FARTHEST) & (ago < -FAR)],
             "before": g.light[(ago >= -FAR) & (ago <= -NEAR)],
