@@ -22,3 +22,9 @@
 With 60 moves the error is about 11 points either way. The days are chosen by their outcome, so this sizes the prize and cannot show that a trade would win.
 
 **Known limits:** several companies were close calls, and some owners were matched to mines from memory. The people and models choosing the list saw some 2026 headlines in search results.
+
+## Changes
+
+- **Bowen Coking Coal replaced by Capricorn (CMM), 30 December 2026.** Bowen had 132 days of prices, but every one was the same, because its shares were suspended. The rule meant days of trading, so the first reserve takes its place. This was found after the days were first picked and before any was coded. The days were then picked again with the same seed.
+- **Capricorn's prices come from Yahoo Finance.** Yahoo's daily returns matched EODHD's for 12 of the 13 companies and peers it carries. The exception, 29Metals, differed on two days.
+- **29Metals, sessions of 15 and 16 January 2026:** the two sources adjust a share issue on different days, so the size of that move is uncertain. It stays in and is flagged.
