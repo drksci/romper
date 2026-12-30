@@ -57,6 +57,7 @@ Gas use comes from the [Gas Bulletin Board (WA)](https://gbbwa.aemo.com.au), pub
 | 12 | Night lights, 2018 to 2026 | Yes | 16 events, 10 mines | 5 of 16 found. 0.27 false alarms a year | Starts sometimes, stops no | Not shown. Test early brightening under a new rule |
 | 13 | [What caused the biggest share moves?](decisions/0008-biggest-moves.md) | Yes | 12 companies, 60 moves and 60 random days | 3 site events, 1 of them early | – | Not shown |
 | 14 | Warm slurry on the dam at night, weather removed | Yes | Telfer, 123 usable nights of 484; 12 during a shutdown | Running nights rank above stopped nights 53% of the time (range 45% to 62%, needed 80%). A coin toss gets 50% | No | Dropped |
+| 15 | New ground covered by waste against waste moved | Yes | Karlawinda and Gruyere, 29 quarterly changes, 23 forecasts | No link between changes (0.00). Forecast error 15.4%, the same as repeating last quarter. The slow trend over years does follow | No | Dropped for quarters |
 
 Rows 4, 6, 11 and 12 use the shared scoring code. Row 5 used its own first rule, and row 12 replaces it.
 
