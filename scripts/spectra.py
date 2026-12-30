@@ -40,7 +40,11 @@ def load(mine: str, token: str) -> tuple[str, np.ndarray, np.ndarray, str]:
     day = chip.stem.split("_")[1]
     with np.load(chip) as z:
         box, crs = tuple(float(v) for v in z["bounds"]), str(z["crs"])
-    items = [i for i in sentinel2.search(SITES[mine], day, day) if i["assets"]]
+    items = [
+        i
+        for i in sentinel2.search(SITES[mine], f"{day}T00:00:00Z", f"{day}T23:59:59Z")
+        if i["assets"]
+    ]
     epsg = crs.split(":")[-1]
     item = next(i for i in items if sentinel2.tile(i["id"])[:2] == epsg[-2:])
 
