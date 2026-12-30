@@ -49,8 +49,16 @@ def main() -> None:
     right = int((np.sign(steps.gas) == np.sign(steps.ore)).sum())
     print(both.round(1).to_string())
     print(f"quarters {len(both)}, direction right {right} of {len(steps)}")
-    print("link, levels: rho %.2f, chance %.4f" % link(both.gas.to_numpy(), both.ore.to_numpy()))
-    print("link, changes: rho %.2f, chance %.4f" % link(steps.gas.to_numpy(), steps.ore.to_numpy()))
+    print(
+        "link, levels: rho {:.2f}, chance {:.4f}".format(
+            *link(both.gas.to_numpy(), both.ore.to_numpy())
+        )
+    )
+    print(
+        "link, changes: rho {:.2f}, chance {:.4f}".format(
+            *link(steps.gas.to_numpy(), steps.ore.to_numpy())
+        )
+    )
     day = pd.Timedelta(days=1)
     for name, (code, stop) in STOPS.items():
         s, t = daily[code], pd.Timestamp(stop)
