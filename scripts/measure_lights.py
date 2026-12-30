@@ -5,6 +5,7 @@ Uses the measure fixed in night_lights.py. A file covers many mines, so each is 
     uv run --with h5py --with fsspec --with aiohttp python scripts/measure_lights.py
 """
 
+import signal
 import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
@@ -14,7 +15,8 @@ import requests
 from night_lights import CMR, COLLECTION, light
 
 OUT = Path("data/measurements/night-lights.csv")
-WORKERS = 12
+WORKERS = 6
+SECONDS = 90  # a stuck connection is dropped after this, and tried again
 
 
 def links(p) -> list[tuple[str, float, float, str, str]]:
@@ -33,8 +35,24 @@ def links(p) -> list[tuple[str, float, float, str, str]]:
     return [(p.site, p.lon, p.lat, m, url) for m, url in sorted(out.items())]
 
 
+def give_up(*_) -> None:
+    raise TimeoutError
+
+
 def read(jobs):
-    return [r for r in map(light, jobs) if r]
+    signal.signal(signal.SIGALRM, give_up)
+    rows = []
+    for job in jobs:
+        for _ in range(3):
+            signal.alarm(SECONDS)
+            try:
+                rows.append(light(job))
+                break
+            except TimeoutError:
+                continue
+            finally:
+                signal.alarm(0)
+    return [r for r in rows if r]
 
 
 def main() -> None:
@@ -52,7 +70,7 @@ def main() -> None:
         for n, f in enumerate(as_completed(futures)):
             for site, month, value, _ in f.result():
                 rows.append([site, str(pd.Period(month, freq="M").end_time.date()), value])
-            if n % 40 == 0 or n == len(futures) - 1:
+            if n % 10 == 0 or n == len(futures) - 1:
                 table = pd.DataFrame(rows, columns=["site", "date", "value"])
                 table.sort_values(["site", "date"]).to_csv(OUT, index=False)
                 print(n + 1, "files", flush=True)
