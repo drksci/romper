@@ -1,0 +1,125 @@
+{"type": "FeatureCollection", "name": "bellevue", "features": [
+  {"type": "Feature", "id": "bellevue/old-tailings@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.56406, -27.6404], [120.56872, -27.64048], [120.56863, -27.64445], [120.56397, -27.64437], [120.56406, -27.6404]]]},
+   "properties": {
+    "name": "bellevue/old-tailings",
+    "label": "tailings",
+    "odds": {"tailings": 0.757, "pit": 0.152, "dump": 0.041, "water": 0.012, "works": 0.025, "ground": 0.012},
+    "known": "2026-09-30",
+    "area_km2": 0.202,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.608}},
+     {"method": "reading", "known": "2026-09-30", "support": {"tailings": 1.609}, "value": {"state": "idle", "why": "Turquoise lake bed below old workings. Could be natural.", "confidence": 0.5, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"tailings": 1.5, "pit": 0.5}, "value": {"wet": 0.401, "swir": 0.196, "ndvi": 0.066}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.456}}
+    ]}},
+  {"type": "Feature", "id": "bellevue/pit-east@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.57683, -27.62168], [120.57845, -27.62171], [120.57838, -27.62477], [120.57676, -27.62474], [120.57683, -27.62168]]]},
+   "properties": {
+    "name": "bellevue/pit-east",
+    "label": "pit",
+    "odds": {"tailings": 0.033, "pit": 0.926, "dump": 0.012, "water": 0.007, "works": 0.015, "ground": 0.007},
+    "known": "2026-09-30",
+    "area_km2": 0.054,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.119}},
+     {"method": "reading", "known": "2026-09-30", "support": {"pit": 3.344}, "value": {"state": "idle", "why": "Small, dark and unchanged. Probably flooded.", "confidence": 0.85, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"tailings": 1.5, "pit": 0.5}, "value": {"wet": 0.074, "swir": 0.167, "ndvi": -Infinity}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.668}}
+    ]}},
+  {"type": "Feature", "id": "bellevue/pit-north@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.57471, -27.59836], [120.57795, -27.59842], [120.57788, -27.60166], [120.57464, -27.60161], [120.57471, -27.59836]]]},
+   "properties": {
+    "name": "bellevue/pit-north",
+    "label": "pit",
+    "odds": {"tailings": 0.016, "pit": 0.863, "dump": 0.026, "water": 0.016, "works": 0.053, "ground": 0.026},
+    "known": "2026-09-30",
+    "area_km2": 0.115,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.26}},
+     {"method": "reading", "known": "2026-09-30", "support": {"pit": 2.996}, "value": {"state": "idle", "why": "Dark hollow inside a ring of pale rock.", "confidence": 0.8, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.0, "swir": 0.25, "ndvi": 0.062}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.553}}
+    ]}},
+  {"type": "Feature", "id": "bellevue/pit-west@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.55415, -27.6303], [120.55617, -27.63034], [120.55613, -27.6325], [120.5541, -27.63247], [120.55415, -27.6303]]]},
+   "properties": {
+    "name": "bellevue/pit-west",
+    "label": "pit",
+    "odds": {"tailings": 0.033, "pit": 0.926, "dump": 0.012, "water": 0.007, "works": 0.015, "ground": 0.007},
+    "known": "2026-09-30",
+    "area_km2": 0.048,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.083}},
+     {"method": "reading", "known": "2026-09-30", "support": {"pit": 3.344}, "value": {"state": "idle", "why": "Small, dark and unchanged. Probably flooded.", "confidence": 0.85, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"tailings": 1.5, "pit": 0.5}, "value": {"wet": 0.3, "swir": 0.198, "ndvi": -0.069}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.597}}
+    ]}},
+  {"type": "Feature", "id": "bellevue/pond-east@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.58391, -27.60375], [120.58715, -27.60381], [120.58933, -27.60619], [120.58985, -27.60981], [120.58539, -27.6101], [120.58391, -27.60375]]]},
+   "properties": {
+    "name": "bellevue/pond-east",
+    "label": "water",
+    "odds": {"tailings": 0.013, "pit": 0.021, "dump": 0.009, "water": 0.943, "works": 0.009, "ground": 0.005},
+    "known": "2026-09-30",
+    "area_km2": 0.299,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.8}},
+     {"method": "height", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"height_m": 1.3, "points": 293}},
+     {"method": "reading", "known": "2026-09-30", "support": {"water": 3.807}, "value": {"state": "active", "why": "Dark lined pond that shrinks to pale salt.", "confidence": 0.9, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"water": 2.0, "tailings": 0.5}, "value": {"wet": 0.941, "swir": 0.053, "ndvi": -0.489}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 1.181}}
+    ]}},
+  {"type": "Feature", "id": "bellevue/ponds-north@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.58493, -27.59421], [120.58736, -27.59425], [120.58843, -27.60095], [120.58599, -27.60108], [120.58493, -27.59421]]]},
+   "properties": {
+    "name": "bellevue/ponds-north",
+    "label": "water",
+    "odds": {"tailings": 0.2, "pit": 0.2, "dump": 0.054, "water": 0.465, "works": 0.054, "ground": 0.027},
+    "known": "2026-09-30",
+    "area_km2": 0.181,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.474}},
+     {"method": "height", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"height_m": -0.1, "points": 363}},
+     {"method": "reading", "known": "2026-09-30", "support": {"water": 3.344}, "value": {"state": "active", "why": "Row of ponds that dry in turn.", "confidence": 0.85, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"tailings": 1.5, "pit": 0.5}, "value": {"wet": 0.209, "swir": 0.277, "ndvi": 0.029}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.27}}
+    ]}},
+  {"type": "Feature", "id": "bellevue/portal@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.55981, -27.63076], [120.56102, -27.63096], [120.56258, -27.63388], [120.56135, -27.63458], [120.56016, -27.63348], [120.55981, -27.63076]]]},
+   "properties": {
+    "name": "bellevue/portal",
+    "label": "pit",
+    "odds": {"tailings": 0.072, "pit": 0.838, "dump": 0.026, "water": 0.016, "works": 0.032, "ground": 0.016},
+    "known": "2026-09-30",
+    "area_km2": 0.065,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.119}},
+     {"method": "reading", "known": "2026-09-30", "support": {"pit": 2.457}, "value": {"state": "active", "why": "Dark hollow next to the plant.", "confidence": 0.7, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"tailings": 1.5, "pit": 0.5}, "value": {"wet": 0.274, "swir": 0.153, "ndvi": -0.084}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.588}}
+    ]}},
+  {"type": "Feature", "id": "bellevue/tsf@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.55607, -27.6168], [120.56114, -27.61671], [120.5638, -27.61531], [120.56622, -27.61608], [120.56775, -27.62007], [120.56745, -27.62422], [120.56559, -27.62599], [120.56038, -27.62355], [120.55801, -27.62081], [120.55607, -27.6168]]]},
+   "properties": {
+    "name": "bellevue/tsf",
+    "label": "tailings",
+    "odds": {"tailings": 0.962, "pit": 0.021, "dump": 0.006, "water": 0.002, "works": 0.006, "ground": 0.003},
+    "known": "2026-09-30",
+    "area_km2": 0.857,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.38}},
+     {"method": "height", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"height_m": 0.2, "points": 187}},
+     {"method": "reading", "known": "2026-09-30", "support": {"tailings": 3.807}, "value": {"state": "active", "why": "Built around an old pit in 2024, then bright fill and ponds.", "confidence": 0.9, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"tailings": 1.5, "pit": 0.5}, "value": {"wet": 0.122, "swir": 0.301, "ndvi": 0.072}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.335}}
+    ]}}
+]}

@@ -2,7 +2,7 @@
 
 Nearly every tonne of ore that goes through a mill leaves tailings behind. If the growth of a tailings dam can be measured from space, it should show how much ore a mine processed before the company reports it. This project tests that on Australian mines.
 
-**Two tests on free satellite images have not found a usable signal.** Precision is the main obstacle. Free lidar often misses the dam, and paid satellite height models are too coarse for quarterly tonnage at a steady mine.
+**Two tests on free satellite images have not found a usable signal.** **Free lidar looks more promising.** It shows the Karlawinda dam rising steadily, but passes are months apart. Paid satellite height models are too coarse for quarterly tonnage at a steady mine.
 
 ## A simple forecast is hard to improve on
 
@@ -42,9 +42,36 @@ Tailings show how much ore was milled, not how rich it was. At Karlawinda:
 
 March 2025 had the lowest throughput and the second-highest gold output. A metal forecast needs a grade from guidance, reserves or the mine plan.
 
-## Free lidar is hit and miss
+## Free lidar shows a dam filling
 
-ICESat-2 measures heights along narrow lines. On 24 April 2024 its nearest returned beam passed just west of the 10 km box around Pilgangoora. Whether any pass crosses a tailings dam at the study sites is still to be checked.
+ICESat-2 measures heights along narrow lines. Across the five sites, 23 to 39 passes since 2018 returned heights. Over mostly undisturbed ground they typically sit within 0.2 to 0.5 m of an older radar surface from 2011-2015.
+
+![Line chart of Karlawinda dam height, flat until 2021 and then rising to 14.9 m by August 2026](assets/karlawinda_rise.png)
+
+Since October 2022 the Karlawinda dam has risen about 3.3 m a year. This is a first look, not a test with rules set in advance.
+
+- **The tonnage does not match yet.** The rise over the whole dam at an assumed 1.5 t/m³ gives 5.9 Mt a year, against 4.3 Mt of ore reported. Settled density and the slope of the tailings are both unknown.
+- **Passes are too rare for quarterly figures.** Karlawinda had five usable passes in the four years to September 2026, and Kathleen Valley's dam had none.
+- **Each pass crosses a different part of the dam.** At Gruyere this makes the heights jump by several metres between dates.
+
+Heights for every dam are in `data/results/dam_heights.csv`.
+
+## Site plans
+
+Each mine has a [versioned survey plan](decisions/0004-versioned-site-plan.md): outlines, labels, and the evidence and odds behind each label.
+
+![Satellite images of five mines with outlined dams, pits, dumps, ponds and plant](assets/site_plans.png)
+
+*Tailings in cyan, pits yellow, dumps magenta, water blue, plant white. Percentages are uncalibrated. Contains modified Copernicus Sentinel data 2026.*
+
+The labels were read from images by an AI model, then checked against lidar heights it had not seen. **11 of 15 agreed.** The four that did not:
+
+| Feature | Read as | Lidar height | Likely reason |
+|---|---|---|---|
+| Pilgangoora north pit | Pit | +22.4 m | Misread. It is probably a dump, and the plan now favours that at 37% |
+| Karlawinda plant | Works | +13.0 m | The outline includes stockpiles |
+| Pilgangoora west dam | Tailings | +1.0 m | Most passes came before it filled. The July 2026 pass shows +4.3 m |
+| Bellevue dam | Tailings | +0.2 m | Not explained yet |
 
 ## Dam outline test
 

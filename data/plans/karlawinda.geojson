@@ -1,0 +1,112 @@
+{"type": "FeatureCollection", "name": "karlawinda", "features": [
+  {"type": "Feature", "id": "karlawinda/dump@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.09879, -23.77138], [120.10267, -23.76967], [120.1076, -23.77084], [120.10969, -23.77621], [120.11033, -23.77854], [120.10677, -23.77717], [120.10228, -23.77816], [120.09998, -23.78019], [120.0984, -23.77968], [120.09889, -23.77552], [120.09879, -23.77138]]]},
+   "properties": {
+    "name": "karlawinda/dump",
+    "label": "dump",
+    "odds": {"tailings": 0.02, "pit": 0.002, "dump": 0.957, "water": 0.005, "works": 0.015, "ground": 0.001},
+    "known": "2026-09-30",
+    "area_km2": 0.91,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.25}},
+     {"method": "height", "known": "2026-09-30", "support": {"tailings": 1.5, "dump": 1.5, "pit": -2.0, "ground": -2.0}, "value": {"height_m": 20.9, "points": 227}},
+     {"method": "reading", "known": "2026-09-30", "support": {"dump": 3.344}, "value": {"state": "active", "why": "Dark rock built up from 2024 against the dam.", "confidence": 0.85, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.0, "swir": 0.265, "ndvi": 0.034}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.404}}
+    ]}},
+  {"type": "Feature", "id": "karlawinda/pit-main@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.0907, -23.76089], [120.09656, -23.76005], [120.10152, -23.76248], [120.10122, -23.76645], [120.09675, -23.76799], [120.09145, -23.76773], [120.0907, -23.76089]]]},
+   "properties": {
+    "name": "karlawinda/pit-main",
+    "label": "pit",
+    "odds": {"tailings": 0.004, "pit": 0.983, "dump": 0.005, "water": 0.001, "works": 0.005, "ground": 0.002},
+    "known": "2026-09-30",
+    "area_km2": 0.786,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.302}},
+     {"method": "reading", "known": "2026-09-30", "support": {"pit": 4.554}, "value": {"state": "active", "why": "Benched hole that widens west each year.", "confidence": 0.95, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.0, "swir": 0.307, "ndvi": 0.054}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.401}}
+    ]}},
+  {"type": "Feature", "id": "karlawinda/pit-small@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.09035, -23.77118], [120.09427, -23.77092], [120.09509, -23.77271], [120.09277, -23.77384], [120.0904, -23.77335], [120.09035, -23.77118]]]},
+   "properties": {
+    "name": "karlawinda/pit-small",
+    "label": "pit",
+    "odds": {"tailings": 0.04, "pit": 0.822, "dump": 0.049, "water": 0.015, "works": 0.049, "ground": 0.024},
+    "known": "2026-09-30",
+    "area_km2": 0.12,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.669}},
+     {"method": "reading", "known": "2026-09-30", "support": {"pit": 2.015}, "value": {"state": "active", "why": "Pale pad in 2025, dark hollow in 2026.", "confidence": 0.6, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.0, "swir": 0.338, "ndvi": 0.07}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.318}}
+    ]}},
+  {"type": "Feature", "id": "karlawinda/plant@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.10302, -23.75956], [120.10637, -23.76021], [120.11021, -23.76537], [120.11113, -23.77077], [120.10758, -23.76994], [120.10392, -23.76459], [120.10302, -23.75956]]]},
+   "properties": {
+    "name": "karlawinda/plant",
+    "label": "works",
+    "odds": {"tailings": 0.042, "pit": 0.003, "dump": 0.069, "water": 0.009, "works": 0.875, "ground": 0.002},
+    "known": "2026-09-30",
+    "area_km2": 0.537,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.115}},
+     {"method": "height", "known": "2026-09-30", "support": {"tailings": 1.5, "dump": 1.5, "pit": -2.0, "ground": -2.0}, "value": {"height_m": 13.0, "points": 312}},
+     {"method": "reading", "known": "2026-09-30", "support": {"works": 3.344}, "value": {"state": "active", "why": "Stockpiles, buildings and small ponds.", "confidence": 0.85, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.007, "swir": 0.309, "ndvi": 0.045}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.241}}
+    ]}},
+  {"type": "Feature", "id": "karlawinda/tsf@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.11241, -23.78337], [120.11221, -23.78497], [120.11158, -23.78646], [120.11055, -23.78774], [120.1092, -23.78874], [120.10761, -23.78939], [120.10589, -23.78964], [120.10416, -23.78946], [120.10254, -23.78888], [120.10114, -23.78793], [120.10005, -23.78669], [120.09935, -23.78522], [120.09908, -23.78364], [120.09928, -23.78205], [120.09991, -23.78056], [120.10094, -23.77927], [120.10229, -23.77827], [120.10388, -23.77763], [120.1056, -23.77737], [120.10733, -23.77756], [120.10895, -23.77814], [120.11034, -23.77908], [120.11143, -23.78032], [120.11213, -23.78179], [120.11241, -23.78337]]]},
+   "properties": {
+    "name": "karlawinda/tsf",
+    "label": "tailings",
+    "odds": {"tailings": 0.998, "pit": 0.0, "dump": 0.002, "water": 0.0, "works": 0.0, "ground": 0.0},
+    "known": "2026-09-30",
+    "area_km2": 1.433,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.507}},
+     {"method": "height", "known": "2026-09-30", "support": {"tailings": 1.5, "dump": 1.5, "pit": -2.0, "ground": -2.0}, "value": {"height_m": 14.0, "points": 461}},
+     {"method": "reading", "known": "2026-09-30", "support": {"tailings": 5.086}, "value": {"state": "active", "why": "Round cell, central decant and pond.", "confidence": 0.97, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"tailings": 1.5, "pit": 0.5}, "value": {"wet": 0.13, "swir": 0.267, "ndvi": 0.066}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.451}}
+    ]}},
+  {"type": "Feature", "id": "karlawinda/tsf-new-north@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.10945, -23.77441], [120.11742, -23.77154], [120.12123, -23.78319], [120.11274, -23.78102], [120.10945, -23.77441]]]},
+   "properties": {
+    "name": "karlawinda/tsf-new-north",
+    "label": "tailings",
+    "odds": {"tailings": 0.767, "pit": 0.019, "dump": 0.019, "water": 0.038, "works": 0.052, "ground": 0.104},
+    "known": "2026-09-30",
+    "area_km2": 0.864,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.29}},
+     {"method": "height", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"height_m": 0.1, "points": 115}},
+     {"method": "reading", "known": "2026-09-30", "support": {"tailings": 2.996}, "value": {"state": "empty", "why": "New walled cell with a decant ring, no fill yet.", "confidence": 0.8, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.0, "swir": 0.46, "ndvi": 0.084}},
+     {"method": "texture", "known": "2026-09-30", "support": {"tailings": 0.7, "ground": 0.7, "water": 0.7}, "value": {"roughness": 0.118}}
+    ]}},
+  {"type": "Feature", "id": "karlawinda/tsf-new-south@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.11295, -23.78138], [120.12123, -23.78338], [120.11988, -23.79243], [120.1087, -23.79229], [120.10903, -23.78994], [120.11229, -23.78644], [120.11295, -23.78138]]]},
+   "properties": {
+    "name": "karlawinda/tsf-new-south",
+    "label": "tailings",
+    "odds": {"tailings": 0.767, "pit": 0.019, "dump": 0.019, "water": 0.038, "works": 0.052, "ground": 0.104},
+    "known": "2026-09-30",
+    "area_km2": 1.088,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.203}},
+     {"method": "height", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"height_m": 0.1, "points": 243}},
+     {"method": "reading", "known": "2026-09-30", "support": {"tailings": 2.996}, "value": {"state": "empty", "why": "New walled cell, no fill yet.", "confidence": 0.8, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.0, "swir": 0.428, "ndvi": 0.085}},
+     {"method": "texture", "known": "2026-09-30", "support": {"tailings": 0.7, "ground": 0.7, "water": 0.7}, "value": {"roughness": 0.084}}
+    ]}}
+]}
