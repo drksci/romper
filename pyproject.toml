@@ -25,9 +25,9 @@ docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.5,<10", "matplotlib>=3.9"]
 line-length = 100
 target-version = "py312"
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "S", "PT"]
+select = ["E", "F", "I", "N", "UP", "B", "C4", "SIM", "RUF", "S", "PT", "PTH", "PIE", "RET", "ARG"]
 [tool.ruff.lint.per-file-ignores]
-"**/tests/*" = ["S101"]
+"**/tests/*" = ["S101", "ARG"]
 
 [tool.mypy]
 strict = true
@@ -35,6 +35,7 @@ packages = ["romper_core", "romper_survey", "romper_trader"]
 [[tool.mypy.overrides]]
 module = ["rasterio.*", "vectorbt.*"]
 ignore_missing_imports = true
+follow_imports = "skip"
 
 [tool.pytest.ini_options]
 testpaths = ["packages", "tests"]

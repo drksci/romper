@@ -8,7 +8,7 @@ This is early research. It has reported tonnages for five Australian mines, a Se
 
 ## Run it
 
-Needs [uv](https://docs.astral.sh/uv/). No accounts or API keys are required.
+Needs [uv](https://docs.astral.sh/uv/). Only trading rules need a key, for share prices.
 
 ```sh
 uv sync
@@ -22,7 +22,7 @@ uv run romper measure pilgangoora           # add measurements to the site plan
 uv run romper show pilgangoora              # what each feature is believed to be
 uv run romper why pilgangoora/tsf-west      # the evidence for one feature
 uv run romper etl                           # build the knowledge bundle in out/
-uv run romper trade operating-surprise-drift  # test a rule, needs EODHD_API_KEY
+uv run romper-trader                        # score methods and test rules, needs EODHD_API_KEY
 uv run romper mines                         # refresh mine locations
 ```
 
@@ -30,12 +30,15 @@ uv run romper mines                         # refresh mine locations
 
 | Path | Contents |
 |---|---|
-| `src/romper` | Python package and command line |
-| `tests` | Offline tests, including checks on published figures |
+| `packages/core` | Names, file layouts and checks that the others share |
+| `packages/survey` | Imagery, lidar and reports in, knowledge bundle out. Command: `romper` |
+| `packages/trader` | Scores methods and tests trading rules. Command: `romper-trader` |
+| `tests` | Tests that cross packages. Each package has its own as well |
 | `data/reference` | Mine locations from Geoscience Australia |
 | `data/truth` | Reported quarterly tonnages, each with its source |
 | `registry` | Listed companies, their sites and dated ownership |
 | `knowledge` | Open Knowledge Format bundle. Only `rules` and `references` are edited by hand |
+| `data/alerts` | Alerts raised by each method, and when it was watching. Empty so far |
 | `data/plants` | Dated plant models: equipment, flows, capacity and sources |
 | `data/plans` | One versioned GeoJSON survey plan per site |
 | `data/results` | Backtest output |

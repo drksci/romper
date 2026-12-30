@@ -8,15 +8,16 @@ sees, and are stored in the plan as longitude and latitude.
 import json
 import math
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 from rasterio.transform import from_bounds
 from rasterio.warp import transform_geom
 
-from romper_survey.activity import chip_grid
+from romper_survey.activity import WGS84, chip_grid
 from romper_survey.features import quarter_end
 from romper_survey.plan import LABELS, Evidence, Plan, Shape
 
+READING: Final = "reading"  # method name of this kind of evidence
 SIZE = 500  # pixels along one side of a site image
 MAX_CONFIDENCE = 0.97
 
@@ -41,7 +42,7 @@ def add(plan: Plan, reading: dict[str, Any], folder: Path) -> None:
         name = f"{reading['site']}/{f['name']}"
         ring = [grid @ tuple(point) for point in [*f["ring"], f["ring"][0]]]
         shape = {"type": "Polygon", "coordinates": [ring]}
-        warped: Any = transform_geom(crs, "EPSG:4326", shape, precision=5)
+        warped: Any = transform_geom(crs, WGS84, shape, precision=5)
         geometry = {
             "type": "Polygon",
             "coordinates": [[list(xy) for xy in warped["coordinates"][0]]],
@@ -53,7 +54,7 @@ def add(plan: Plan, reading: dict[str, Any], folder: Path) -> None:
         added = plan.draw(Shape(name, known, geometry, round(pixels * pixel_km2, 3)))
         seen = {k: f[k] for k in ("state", "why", "confidence")}
         seen |= {"reader": reading["reader"], "quarters": reading["quarters"]}
-        added.put(Evidence("reading", known, weight, seen))
+        added.put(Evidence(READING, known, weight, seen))
 
 
 def load(path: Path) -> dict[str, Any]:

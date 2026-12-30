@@ -1,0 +1,31 @@
+name: Trader
+# Runs whenever new data has been published. The only writer of knowledge/gates and knowledge/runs.
+on:
+  workflow_run:
+    workflows: [Data]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: knowledge # shared with Data, so the two never write at once
+  cancel-in-progress: false
+jobs:
+  trade:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main # what Data has just pushed, not the commit it started from
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked --no-dev --package romper-trader
+      - run: uv run --no-sync romper-trader --bundle knowledge
+        env:
+          EODHD_API_KEY: ${{ secrets.EODHD_API_KEY }}
+      - run: scripts/publish_knowledge.sh "Update trader results"

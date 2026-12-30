@@ -4,21 +4,43 @@ https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md
 """
 
 import re
+from collections.abc import Iterable, Sequence
+from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 from urllib.parse import unquote
 
 import yaml
 
-RESERVED = {"index.md", "log.md"}
-LINK = re.compile(r"\]\(([^)\s]+)\)")
-PATH_FIELDS = ("resource", "computation", "superseded_by")
+VERSION: Final = "0.3"
+INDEX: Final = "index.md"
+RESERVED: Final = frozenset({INDEX, "log.md"})
+LINK: Final = re.compile(r"\]\(([^)\s]+)\)")
+PATH_FIELDS: Final = ("resource", "computation", "superseded_by")
+ROOT_META: Final = {
+    "okf_version": VERSION,
+    "title": "romper",
+    "description": "Listed companies, the sites they operate, what satellites show there, and "
+    "trading rules tested on it. Not financial advice.",
+}
+
+
+class _Dumper(yaml.SafeDumper):
+    """Writes enum members as the plain text they stand for."""
+
+
+_Dumper.add_multi_representer(StrEnum, lambda dumper, value: dumper.represent_str(value.value))
 
 
 def write(meta: dict[str, Any], body: str) -> str:
     kept = {k: v for k, v in meta.items() if v not in (None, "", [], {})}
-    front = yaml.safe_dump(kept, sort_keys=False, allow_unicode=True, width=1000)
+    front = yaml.dump(kept, Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=1000)
     return f"---\n{front}---\n\n{body.strip()}\n"
+
+
+def table(head: Sequence[str], rows: Iterable[Sequence[object]]) -> str:
+    lines = [f"| {' | '.join(head)} |".replace("|  |", "| |"), "|" + "---|" * len(head)]
+    return "\n".join([*lines, *(f"| {' | '.join(str(c) for c in row)} |" for row in rows)])
 
 
 def parse(text: str) -> tuple[dict[str, Any], str]:
@@ -49,7 +71,7 @@ def index(bundle: Path, folder: Path) -> str:
             about = f" - {meta['description']}" if meta.get("description") else ""
             lines.append(f"* [{meta.get('title', f.stem)}]({f.name}){about}")
     for d in sorted(p for p in folder.iterdir() if p.is_dir() and any(p.rglob("*.md"))):
-        lines.append(f"* [{d.name}]({d.name}/index.md)")
+        lines.append(f"* [{d.name}]({d.name}/{INDEX})")
     name = "Contents" if folder == bundle else folder.name
     return f"# {name}\n\n" + "\n".join(lines) + "\n"
 
@@ -76,3 +98,21 @@ def check(bundle: Path) -> list[str]:
             if not full.resolve().is_relative_to(bundle.resolve()) or not full.exists():
                 problems.append(f"{where}: broken link {target}")
     return problems
+
+
+def reindex(bundle: Path) -> None:
+    """Rewrite the listing in every folder that holds pages."""
+    folders = [d for d in [bundle, *bundle.rglob("*")] if d.is_dir() and any(d.rglob("*.md"))]
+    for d in sorted(folders, key=lambda p: -len(p.parts)):
+        file, text = d / INDEX, index(bundle, d)
+        if d == bundle:
+            old = parse(file.read_text())[0] if file.exists() else {}
+            text = write({**ROOT_META, **old}, text)
+        file.write_text(text)
+
+
+def report(bundle: Path) -> int:
+    """Print any problems and return a process exit code."""
+    problems = check(bundle)
+    print("\n".join(problems) or f"{bundle}: {len(list(bundle.rglob('*.md')))} pages, no problems")
+    return int(bool(problems))

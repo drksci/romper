@@ -6,12 +6,14 @@ from seeing the future. A signal with no confirmed date is left out.
 
 import re
 from itertools import pairwise
-from typing import Any
+from typing import Any, Final
 
 import pandas as pd
+from romper_core.contracts import OPERATING_SURPRISE, SIGNAL_COLUMNS
 from romper_core.registry import Registry
 
-COLUMNS = ["known_at", "entity", "signal", "period", "value", "method", "source"]
+METHOD: Final = "reported/quarter-on-quarter"
+COLUMNS: Final = list(SIGNAL_COLUMNS)
 
 
 def published(url: str) -> str | None:
@@ -57,5 +59,5 @@ def operating_surprise(reported: pd.DataFrame, registry: Registry) -> pd.DataFra
         source=("source", " ".join),
     )
     table["value"] = (table.now / table.prev - 1).round(4)
-    table["signal"], table["method"] = "operating-surprise", "reported/quarter-on-quarter"
+    table["signal"], table["method"] = OPERATING_SURPRISE.name, METHOD
     return table[COLUMNS].sort_values(["known_at", "entity", "period"], ignore_index=True)

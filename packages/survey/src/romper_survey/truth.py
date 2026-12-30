@@ -1,8 +1,11 @@
 """Reported quarterly tonnages and the forecast any satellite model has to improve on."""
 
 from pathlib import Path
+from typing import Final
 
 import pandas as pd
+
+SECOND_LINE: Final = "stated start"  # basis of a start at a mine that was already running
 
 
 def load(path: Path) -> pd.DataFrame:
@@ -27,7 +30,7 @@ def events(path: Path) -> pd.DataFrame:
     if (df.groupby("site").split.nunique() > 1).any():
         raise ValueError("a mine is in both halves of the test")
     # A start cannot follow a start unless a second line was added, which its basis says.
-    repeat = (df.event == df.groupby("site").event.shift()) & (df.basis != "stated start")
+    repeat = (df.event == df.groupby("site").event.shift()) & (df.basis != SECOND_LINE)
     if repeat.any():
         raise ValueError("two starts or two stops in a row")
     df["days_unsure"] = (df.latest - df.earliest).dt.days

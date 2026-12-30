@@ -14,6 +14,7 @@ from rasterio.enums import Resampling
 from rasterio.warp import transform
 from rasterio.windows import from_bounds
 
+from romper_survey.activity import WGS84
 from romper_survey.sites import Site
 
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
@@ -93,7 +94,7 @@ def fetch(
     for name, _ in Counter(tile(i["id"]) for i in items).most_common():
         chosen = [i for i in items if tile(i["id"]) == name]
         with rasterio.open(href(chosen[0], "B11")) as d:
-            xs, ys = transform("EPSG:4326", d.crs, [site.lon], [site.lat])
+            xs, ys = transform(WGS84, d.crs, [site.lon], [site.lat])
             x, y = round(xs[0] / 20) * 20, round(ys[0] / 20) * 20
             box = (x - HALF_M, y - HALF_M, x + HALF_M, y + HALF_M)
             b, crs = d.bounds, str(d.crs)

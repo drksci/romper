@@ -1,19 +1,13 @@
-import importlib.util
-import json
 from pathlib import Path
 
 import pandas as pd
 import pytest
-import requests
 from romper_core import okf, registry
 from romper_core.registry import Entity, Interest, Operation, Registry
-from romper_survey import etl, signals
-from romper_trader import prices as eodhd
-from romper_trader import trade
+from romper_survey import etl, outcomes, signals
 
 REPO = Path(__file__).parent.parent
 ASX = "https://announcements.asx.com.au/asxpdf/{}/pdf/x.pdf"
-RULE = "operating-surprise-drift"
 
 
 def reg(*interests, covered=True):
@@ -74,63 +68,26 @@ def test_check_finds_broken_links(tmp_path):
     assert len(okf.check(tmp_path)) == 2
 
 
-def test_price_errors_do_not_show_the_key(monkeypatch):
-    monkeypatch.setenv("EODHD_API_KEY", "SECRET")
-
-    def fail(*args, **kwargs):
-        raise requests.ConnectionError("https://x.test/?api_token=SECRET")
-
-    monkeypatch.setattr(requests, "get", fail)
-    with pytest.raises(RuntimeError) as e:
-        eodhd.closes("A.AU", "2025-01-01")
-    assert "SECRET" not in str(e.value)
-    assert e.value.__suppress_context__
-
-
-def prices(n=100, names=("xasx/a", "xasx/b")):
-    days = pd.bdate_range("2025-07-01", periods=n)
-    return pd.DataFrame({name: [100.0 + i for i in range(n)] for name in names}, index=days)
-
-
-def signal(entity="xasx/a", known="2025-07-21", period="2025Q2", value=0.1):
-    return {"entity": entity, "known_at": known, "period": period, "value": value}
-
-
-def test_trades_start_after_publication_and_skip_old_news():
-    rule, _ = trade.load_rule(REPO / "knowledge", RULE)
-    table = pd.DataFrame(
-        [signal(), signal("xasx/b", period="2024Q4"), signal("xasx/b", value=0.01)]
+def test_surprises_need_the_first_report_date():
+    events = pd.DataFrame({"site": ["s"], "split": ["score"]})
+    q = reports(
+        ("2025Q1", 100, "20250420"),
+        ("2025Q2", 89, "20250721"),  # a Monday, so frozen on the Friday before
+        ("2025Q3", 89, "20260120"),  # a later document
+        ("2025Q4", 100, "20260120"),
     )
-    trades = trade.plan_trades(rule, table, prices())
-    assert trades[["entity", "buy"]].to_numpy().tolist() == [["xasx/a", "2025-07-22"]]
+    out = outcomes.surprises(q, events)
+    assert out[["quarter", "freeze", "surprise"]].to_numpy().tolist() == [
+        ["2025Q2", "2025-07-18", -1],
+        ["2025Q4", "2026-01-19", 1],
+    ]
+    assert set(out.split) == {"score"}
 
 
-def test_no_more_trades_than_cash_allows():
-    rule, _ = trade.load_rule(REPO / "knowledge", RULE)
-    names = [f"xasx/{c}" for c in "abcdef"]
-    table = pd.DataFrame([signal(n) for n in names])
-    assert len(trade.plan_trades(rule, table, prices(names=names))) == 4
-
-
-def load_attester():
-    path = REPO / "knowledge/references/attesters/rule_receipt.py"
-    spec = importlib.util.spec_from_file_location("attester", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.attest
-
-
-def test_run_and_attest(tmp_path):
-    pytest.importorskip("vectorbt")
-    etl.build(REPO, tmp_path / "k")
-    table = pd.DataFrame([signal(), signal("xasx/b", "2025-11-03", "2025Q3")])
-    table.to_csv(tmp_path / "k/signals/operating-surprise.csv", index=False)
-    receipt = trade.run(tmp_path / "k", RULE, prices())
-    r = receipt["result"]
-    assert (r["closed_trades"], r["open_trades"]) == (1, 1)
-    assert 0 < r["return"] < r["benchmark_return"]
-    assert "Too few trades" in trade.page(receipt)
-    receipt = json.loads(json.dumps(receipt))
-    assert load_attester()(receipt, tmp_path / "k") == {"ok": True}
-    receipt["trades"][0]["value"] = 9.0
-    assert not load_attester()(receipt, tmp_path / "k")["ok"]
+def test_alerts_have_a_row_for_each_owner_and_keep_unowned_sites():
+    r = reg(Interest("xasx/a", 0.6), Interest("xasx/b", 0.4))
+    raw = {"method": "radar", "step": 7, "known_at": "2025-05-01", "side": -1, "source": "x"}
+    out = outcomes.owned_alerts(pd.DataFrame([{**raw, "site": "s"}, {**raw, "site": "t"}]), r)
+    assert out.value.tolist() == [-0.6, -0.4, 0.0]
+    assert out.entity.isna().tolist() == [False, False, True]
+    assert set(out.period) == {"2025Q2"}

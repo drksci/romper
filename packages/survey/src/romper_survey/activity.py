@@ -3,7 +3,7 @@
 from collections import defaultdict
 from itertools import pairwise
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import numpy as np
 import pandas as pd
@@ -13,6 +13,8 @@ from rasterio.transform import from_bounds
 from rasterio.warp import transform_geom
 from scipy import ndimage, stats
 
+WGS84: Final = "EPSG:4326"
+LAST_QUARTER: Final = "9999Q4"  # sorts after every quarter
 Floats = NDArray[np.float32]
 CLEAR = (2, 4, 5, 6, 7, 11)  # Sentinel-2 scene classes kept
 CHANGE = 0.05  # reflectance change counted as disturbance
@@ -29,7 +31,7 @@ def nanmedian(stack: Floats) -> Floats:
     return np.asarray(np.where(n > 0, (low + high) / 2, np.nan)[0], dtype=np.float32)
 
 
-def composites(folder: Path, last: str = "9999Q4") -> tuple[list[str], Floats]:
+def composites(folder: Path, last: str = LAST_QUARTER) -> tuple[list[str], Floats]:
     """Median clear reflectance per quarter, shaped quarter, band, row, column."""
     groups: dict[str, list[Any]] = defaultdict(list)
     for f in sorted(folder.glob("20*.npz")):
@@ -64,7 +66,7 @@ def footprint(change: NDArray[np.bool_]) -> NDArray[np.bool_]:
     return np.asarray(ndimage.binary_dilation(labels == sizes.argmax(), iterations=5))
 
 
-def signals(folder: Path, last: str = "9999Q4") -> tuple[pd.DataFrame, NDArray[np.bool_]]:
+def signals(folder: Path, last: str = LAST_QUARTER) -> tuple[pd.DataFrame, NDArray[np.bool_]]:
     """Changed and wet area inside the footprint, km2 per quarter."""
     quarters, cube = composites(folder, last)
     for a, b in pairwise(pd.PeriodIndex(quarters, freq="Q")):
@@ -115,7 +117,7 @@ def rasterise(
     geometry: dict[str, Any], bounds: tuple[float, float, float, float], crs: str, size: int
 ) -> NDArray[np.bool_]:
     """Longitude and latitude polygon to a pixel mask."""
-    shape = transform_geom("EPSG:4326", crs, geometry)
+    shape = transform_geom(WGS84, crs, geometry)
     grid = from_bounds(*bounds, size, size)
     return np.asarray(rasterize([shape], out_shape=(size, size), transform=grid), dtype=bool)
 

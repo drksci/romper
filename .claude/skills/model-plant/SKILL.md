@@ -5,7 +5,7 @@ description: Research and model a mine's plant, dams, dumps and stockpiles from 
 
 # Model a plant
 
-The result is `data/plants/<site>.yaml`, read by `src/romper/plant.py`. `karlawinda.yaml` is the worked example.
+The result is `data/plants/<site>.yaml`, read by `packages/survey/src/romper_survey/plant.py`. `karlawinda.yaml` is the worked example.
 
 ## 1. Find the documents
 

@@ -9,13 +9,26 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 from romper_core import okf, registry
-from romper_core.registry import Entity, Operation
+from romper_core.contracts import (
+    COVERAGE,
+    EVENTS,
+    OPERATING_SURPRISE,
+    SITE_ALERTS,
+    SURPRISES,
+    SURVEY_FOLDERS,
+    SYMBOLS,
+    Folder,
+    PageType,
+)
+from romper_core.registry import ALWAYS, BEFORE_RECORDS, Entity, Operation
 
-from romper_survey import plan, signals, truth
+from romper_survey import outcomes, plan, signals, truth
+from romper_survey.layout import Layout
+from romper_survey.readings import READING
 
 REPO = "https://github.com/drksci/romper/blob"
-GENERATED = ("sites", "entities", "signals")
 MAKER = {"by": "romper/etl-1"}
 ASSUMPTIONS = (
     "Weights given to each kind of evidence are judgements, not calibrated.",
@@ -34,11 +47,11 @@ def feature_page(site: Operation, shape: plan.Shape, commit: str) -> str:
     """What one feature is believed to be, with the evidence and reasoning behind it."""
     odds = shape.odds()
     label = max(odds, key=lambda k: odds[k])
-    reading = next((e for e in reversed(shape.evidence) if e.method == "reading"), None)
+    reading = next((e for e in reversed(shape.evidence) if e.method == READING), None)
     seen = reading.value if reading else {}
     reader = str(seen.get("reader", ""))
     meta: dict[str, Any] = {
-        "type": "Site Feature",
+        "type": PageType.FEATURE,
         "title": f"{site.name}: {shape.name.split('/')[1]}",
         "description": f"Believed to be {label} ({odds[label]:.0%}), {shape.area_km2} km2.",
         "resource": f"{REPO}/{commit}/data/plans/{site.key}.geojson",
@@ -73,7 +86,7 @@ def feature_page(site: Operation, shape: plan.Shape, commit: str) -> str:
 
 def site_page(site: Operation, rows: list[dict[str, Any]], features: list[str]) -> str:
     meta = {
-        "type": "Operating Site",
+        "type": PageType.SITE,
         "title": site.name,
         "description": f"{site.commodity.capitalize()} operation ({site.id}).",
         "tags": [site.commodity, site.id.split("/")[0]],
@@ -83,8 +96,8 @@ def site_page(site: Operation, rows: list[dict[str, Any]], features: list[str]) 
     }
     body = ["# Ownership", "| Entity | Share | From | To |\n|---|---|---|---|"]
     for i in site.interests:
-        start = "" if i.start == "0000" else i.start
-        end = "" if i.end == "9999" else i.end
+        start = "" if i.start == BEFORE_RECORDS else i.start
+        end = "" if i.end == ALWAYS else i.end
         body[-1] += f"\n| [{i.entity}](/entities/{i.entity}.md) | {i.share:.0%} | {start} | {end} |"
     if site.note:
         body.append(site.note + ("[^ownership]" if site.source else ""))
@@ -108,7 +121,7 @@ def site_page(site: Operation, rows: list[dict[str, Any]], features: list[str]) 
 def entity_page(entity: Entity, held: list[tuple[str, str, str]]) -> str:
     mic, ticker = entity.id.split("/")
     meta = {
-        "type": "Listed Entity",
+        "type": PageType.ENTITY,
         "title": entity.name,
         "description": f"{mic.upper()}:{ticker.upper()}.",
         "tags": [mic, ticker],
@@ -124,7 +137,7 @@ def entity_page(entity: Entity, held: list[tuple[str, str, str]]) -> str:
 
 def signal_page(n: int) -> str:
     meta = {
-        "type": "Signal",
+        "type": PageType.SIGNAL,
         "title": "Operating surprise",
         "description": "Change in attributable ore milled from the quarter before.",
         "resource": "operating-surprise.csv",
@@ -148,37 +161,102 @@ whose publication date is not confirmed are left out."""
     return okf.write(meta, body)
 
 
+def alert_page(n: int) -> str:
+    meta = {
+        "type": PageType.SIGNAL,
+        "title": "Site alerts",
+        "description": "Changes at a site seen from satellites, before they were reported.",
+        "resource": f"{SITE_ALERTS.name}.csv",
+        "generated": MAKER,
+    }
+    state = f"{n} rows" if n else "**No method has been run yet.** The rows will be"
+    body = f"""{state} in [{SITE_ALERTS.name}.csv]({SITE_ALERTS.name}.csv).
+
+It has the same columns as [operating surprise]({OPERATING_SURPRISE.name}.md), and three more.
+There is one row for each owner of the site.
+
+# Schema
+
+| Column | Meaning |
+|---|---|
+| `value` | `side` times the owner's share |
+| `method` | Method that raised the alert |
+| `site` | Site it was raised on |
+| `step` | Days between looks. 0 means every usable image |
+| `side` | 1 for more output, -1 for less |"""
+    return okf.write(meta, body)
+
+
+def outcomes_page(events: int, surprises: pd.DataFrame) -> str:
+    meta = {
+        "type": PageType.OUTCOMES,
+        "title": "Test data",
+        "description": "What really happened, used to score methods.",
+        "generated": MAKER,
+    }
+    found = int((surprises.surprise != 0).sum())
+    quarters = f"{len(surprises)} quarters, {found} surprises"
+    body = f"""The trader scores [site alerts](/signals/{SITE_ALERTS.name}.md) against these.
+
+| Table | Holds |
+|---|---|
+| [{EVENTS.name}.csv]({EVENTS.name}.csv) | {events} dated starts and stops, for gate 1 |
+| [{SURPRISES.name}.csv]({SURPRISES.name}.csv) | {quarters}, for gate 2 |
+| [{COVERAGE.name}.csv]({COVERAGE.name}.csv) | When each method was watching each site |
+
+A quarter is listed only if its first report date is known. `freeze` is the last trading day
+before that report, and later alerts are not counted. A surprise is a change of 10% or more
+from the quarter before."""
+    return okf.write(meta, body)
+
+
 def pages(repo: Path) -> dict[str, str]:
+    layout = Layout(repo / "data")
     reg = registry.load(repo / "registry")
-    reported = truth.load(repo / "data" / "truth" / "quarterly.csv")
+    reported = truth.load(layout.quarterly)
     out: dict[str, str] = {}
     for s in reg.sites.values():
-        shapes = list(plan.load(repo / "data", s.key).current().values())
+        shapes = list(plan.load(layout.data, s.key).current().values())
         commit = last_commit(repo, f"data/plans/{s.key}.geojson") if shapes else ""
         mine = reported[reported.site == s.key].sort_values("quarter")
         rows = [
             {"quarter": r["quarter"], "kt": float(r["ore_milled_kt"]), "source": r["source"]}
             for r in mine.to_dict("records")
         ]
-        out[f"sites/{s.id}.md"] = site_page(s, rows, [x.name.split("/")[1] for x in shapes])
+        out[f"{Folder.SITES}/{s.id}.md"] = site_page(
+            s, rows, [x.name.split("/")[1] for x in shapes]
+        )
         for x in shapes:
             name = x.name.split("/")[1]
-            out[f"sites/{s.id}/features/{name}.md"] = feature_page(s, x, commit)
+            out[f"{Folder.SITES}/{s.id}/features/{name}.md"] = feature_page(s, x, commit)
     for e in reg.entities.values():
         held = [
             (
                 s.id,
                 f"{i.share:.0%}",
-                f"{i.start.replace('0000', 'start')} to {i.end.replace('9999', 'now')}",
+                f"{i.start.replace(BEFORE_RECORDS, 'start')} to {i.end.replace(ALWAYS, 'now')}",
             )
             for s in reg.sites.values()
             for i in s.interests
             if i.entity == e.id
         ]
-        out[f"entities/{e.id}.md"] = entity_page(e, held)
-    table = signals.operating_surprise(reported, reg)
-    out["signals/operating-surprise.csv"] = table.to_csv(index=False)
-    out["signals/operating-surprise.md"] = signal_page(len(table))
+        out[f"{Folder.ENTITIES}/{e.id}.md"] = entity_page(e, held)
+    drift = signals.operating_surprise(reported, reg)
+    events = truth.events(layout.events)
+    surprises = outcomes.surprises(reported, events)
+    alerts = outcomes.owned_alerts(pd.read_csv(layout.alerts), reg)
+    symbols = [(e.id, e.eodhd) for e in reg.entities.values() if e.eodhd]
+    out |= {
+        OPERATING_SURPRISE.path: OPERATING_SURPRISE.text(drift),
+        SITE_ALERTS.path: SITE_ALERTS.text(alerts),
+        COVERAGE.path: COVERAGE.text(pd.read_csv(layout.coverage)),
+        EVENTS.path: EVENTS.text(events),
+        SURPRISES.path: SURPRISES.text(surprises),
+        SYMBOLS.path: SYMBOLS.text(pd.DataFrame(symbols, columns=list(SYMBOLS.columns))),
+        f"{Folder.SIGNALS}/{OPERATING_SURPRISE.name}.md": signal_page(len(drift)),
+        f"{Folder.SIGNALS}/{SITE_ALERTS.name}.md": alert_page(len(alerts)),
+        f"{Folder.OUTCOMES}/test-data.md": outcomes_page(len(events), surprises),
+    }
     return out
 
 
@@ -188,25 +266,9 @@ def build(repo: Path, out: Path) -> None:
     if out.resolve() != source.resolve():
         shutil.rmtree(out, ignore_errors=True)
         shutil.copytree(source, out)
-    for name in GENERATED:
+    for name in SURVEY_FOLDERS:
         shutil.rmtree(out / name, ignore_errors=True)
     for path, text in files.items():
         (out / path).parent.mkdir(parents=True, exist_ok=True)
         (out / path).write_text(text)
-    reindex(out)
-
-
-def reindex(out: Path) -> None:
-    folders = [d for d in [out, *out.rglob("*")] if d.is_dir() and any(d.rglob("*.md"))]
-    for d in sorted(folders, key=lambda p: -len(p.parts)):
-        text = okf.index(out, d)
-        if d == out:
-            meta = {
-                "okf_version": "0.3",
-                "title": "romper",
-                "description": "Listed companies, the sites they operate, what satellites show "
-                "there, and trading rules tested on it. Not financial advice.",
-            }
-            old = okf.parse((d / "index.md").read_text())[0] if (d / "index.md").exists() else {}
-            text = okf.write({**meta, **old}, text)
-        (d / "index.md").write_text(text)
+    okf.reindex(out)

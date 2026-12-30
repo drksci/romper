@@ -1,48 +1,30 @@
-"""Command line entry point."""
+"""Command line entry point. Each command is one function."""
 
 import argparse
 import json
+from argparse import Namespace
+from collections.abc import Callable
 from pathlib import Path
 
 import pandas as pd
-from romper_core import okf, registry
-from romper_trader import prices as eodhd
-from romper_trader import trade
+from romper_core import okf
+from romper_core.registry import ALWAYS
 
-from romper_survey import activity, etl, features, icesat2, mines, plan, readings, sentinel2, truth
+from romper_survey import (
+    backtests,
+    etl,
+    features,
+    icesat2,
+    mines,
+    plan,
+    readings,
+    sentinel2,
+    truth,
+)
+from romper_survey.layout import Layout
 from romper_survey.sites import SITES
 
-FIRST_TEST_SITES = ("karlawinda", "pilgangoora")
-FIRST_TEST_END = "2025Q3"
-
-
-def dam_backtest(data: Path) -> None:
-    out = data / "results"
-    out.mkdir(exist_ok=True)
-    outlines = json.loads((data / "reference" / "dam_outlines.geojson").read_text())
-    reported = truth.load(data / "truth" / "quarterly.csv")
-    parts = []
-    for f in outlines["features"]:
-        site = f["properties"]["site"]
-        sig = activity.dam_signals(data / "s2" / site, f["geometry"]).assign(site=site)
-        df = sig.merge(reported[["site", "quarter", "ore_milled_kt"]], on=["site", "quarter"])
-        parts.append(df.dropna())
-    rows = pd.concat(parts, ignore_index=True)
-    rows = rows[rows.groupby("site").quarter.transform("size") >= 6]
-    rows.round(4).to_csv(out / "dam_signals.csv", index=False)
-    scores = []
-    for signal in ("changed", "wet"):
-        for site in ("all", *rows.site.unique()):
-            g = rows if site == "all" else rows[rows.site == site]
-            rho, p = activity.pooled(g, signal)
-            scores.append({"signal": signal, "site": site, "quarters": len(g), "rho": rho, "p": p})
-    result = pd.DataFrame(scores).round(4)
-    result.to_csv(out / "dam_backtest.csv", index=False)
-    print(result.to_string(index=False))
-    errors = activity.forecast_errors(rows, "changed")
-    errors.round(4).to_csv(out / "dam_forecast.csv", index=False)
-    print(errors.groupby("site")[["model", "last_quarter"]].mean().round(3).to_string())
-    print(errors[["model", "last_quarter"]].mean().round(3).to_string())
+Command = Callable[[Namespace, Layout], int]
 
 
 def summary(site: plan.Plan, as_of: str) -> str:
@@ -65,117 +47,111 @@ def explain(site: plan.Plan, name: str) -> str:
     return "\n".join(lines) or f"no feature called {name}"
 
 
-def report(bundle: Path) -> int:
-    problems = okf.check(bundle)
-    print("\n".join(problems) or f"{bundle}: {len(list(bundle.rglob('*.md')))} pages, no problems")
-    return int(bool(problems))
+def _mines(_: Namespace, layout: Layout) -> int:
+    for status, n in mines.refresh(layout.reference).items():
+        print(f"{status}: {n}")
+    return 0
 
 
-def run_trade(bundle: Path, name: str) -> None:
-    entities = registry.load(Path("registry")).entities.values()
-    exchanges = trade.load_rule(bundle, name)[0]["exchanges"]
-    listed = [e for e in entities if e.eodhd and e.id.split("/")[0] in exchanges]
-    series = {e.id: eodhd.closes(str(e.eodhd), "2015-01-01") for e in listed}
-    receipt = trade.run(bundle, name, pd.DataFrame(series).ffill().dropna())
-    folder = bundle / "runs" / name
-    folder.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(receipt, indent=1, sort_keys=True) + "\n"
-    (folder / f"{receipt['prices']['to']}.json").write_text(text)
-    (folder / "latest.md").write_text(trade.page(receipt))
-    etl.reindex(bundle)
-    print(json.dumps(receipt["result"]))
+def _baseline(_: Namespace, layout: Layout) -> int:
+    for site, g in truth.load(layout.quarterly).groupby("site"):
+        m = g.ore_milled_kt
+        print(f"{site}: {len(m)} quarters, persistence error {truth.persistence_mape(m):.1%}")
+    return 0
+
+
+def _backtest(_: Namespace, layout: Layout) -> int:
+    backtests.footprint(layout)
+    return 0
+
+
+def _dam_backtest(_: Namespace, layout: Layout) -> int:
+    backtests.dams(layout)
+    return 0
+
+
+def _read(a: Namespace, layout: Layout) -> int:
+    site_plan = plan.load(layout.data, a.site)
+    readings.add(site_plan, readings.load(a.file), layout.images(a.site))
+    plan.save(layout.data, site_plan)
+    return 0
+
+
+def _measure(a: Namespace, layout: Layout) -> int:
+    site_plan = plan.load(layout.data, a.site)
+    lidar = layout.heights(a.site)
+    heights = pd.read_csv(lidar) if lidar.exists() else None
+    features.measure(site_plan, layout.images(a.site), heights)
+    plan.save(layout.data, site_plan)
+    return 0
+
+
+def _show(a: Namespace, layout: Layout) -> int:
+    print(summary(plan.load(layout.data, a.site), a.as_of))
+    return 0
+
+
+def _why(a: Namespace, layout: Layout) -> int:
+    print(explain(plan.load(layout.data, a.feature.split("/")[0]), a.feature))
+    return 0
+
+
+def _sentinel2(a: Namespace, layout: Layout) -> int:
+    saved, failed = sentinel2.fetch(SITES[a.site], a.start, a.end, layout.images(a.site))
+    print(f"{a.site}: {saved} saved, {failed} failed")
+    return int(failed > 0)
+
+
+def _icesat2(a: Namespace, layout: Layout) -> int:
+    points, failed = icesat2.fetch(SITES[a.site], a.site, layout.lidar)
+    print(f"{a.site}: {points} heights saved, {failed} dates failed")
+    return int(failed > 0)
+
+
+def _etl(a: Namespace, _: Layout) -> int:
+    etl.build(Path(), a.out)
+    return okf.report(a.out)
+
+
+def _check(a: Namespace, _: Layout) -> int:
+    return okf.report(a.bundle)
+
+
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="romper", description="Survey mine sites and publish it.")
+    p.add_argument("--data", type=Path, default=Path("data"))
+    sub = p.add_subparsers(required=True, metavar="command")
+
+    def add(name: str, run: Command, text: str, *, site: bool = False) -> argparse.ArgumentParser:
+        command = sub.add_parser(name, help=text)
+        command.set_defaults(run=run)
+        if site:
+            command.add_argument("site", choices=SITES)
+        return command
+
+    add("mines", _mines, "refresh Geoscience Australia mine locations")
+    add("baseline", _baseline, "error of assuming last quarter's throughput")
+    add("backtest", _backtest, "compare satellite signals with reported tonnages")
+    add("dam-backtest", _dam_backtest, "run the pre-set dam outline test (decision 3)")
+    read = add("read", _read, "add a reading of the imagery to a site plan", site=True)
+    read.add_argument("file", type=Path)
+    add("measure", _measure, "add satellite and lidar measurements to a site plan", site=True)
+    show = add("show", _show, "what each feature is believed to be", site=True)
+    show.add_argument("--as-of", default=ALWAYS, help="use only data available by this date")
+    why = add("why", _why, "explain one feature, e.g. karlawinda/tsf")
+    why.add_argument("feature")
+    images = add("sentinel2", _sentinel2, "download clear scenes for one site", site=True)
+    images.add_argument("--start", default="2022-10-01")
+    images.add_argument("--end", default="2025-09-30")
+    add("icesat2", _icesat2, "download every lidar pass over a site", site=True)
+    build = add("etl", _etl, "build the knowledge bundle from the registry, reports and plans")
+    build.add_argument("--out", type=Path, default=Path("out/knowledge"))
+    check = add("check", _check, "check a knowledge bundle")
+    check.add_argument("bundle", type=Path)
+    return p
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="romper")
-    p.add_argument("--data", type=Path, default=Path("data"))
-    sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("mines", help="refresh Geoscience Australia mine locations")
-    sub.add_parser("baseline", help="error of assuming last quarter's throughput")
-    sub.add_parser("backtest", help="compare satellite signals with reported tonnages")
-    sub.add_parser("dam-backtest", help="run the pre-set dam outline test (decision 3)")
-    read = sub.add_parser("read", help="add a reading of the imagery to a site plan")
-    read.add_argument("site", choices=SITES)
-    read.add_argument("file", type=Path)
-    measure = sub.add_parser("measure", help="add satellite and lidar measurements to a site plan")
-    measure.add_argument("site", choices=SITES)
-    show = sub.add_parser("show", help="what each feature is believed to be")
-    show.add_argument("site", choices=SITES)
-    show.add_argument("--as-of", default="9999", help="use only data available by this date")
-    why = sub.add_parser("why", help="explain one feature, e.g. karlawinda/tsf")
-    why.add_argument("feature")
-    for name, text in (
-        ("etl", "rebuild the knowledge bundle from the registry, reports and site plans"),
-        ("trade", "test a trading rule and write its receipt"),
-    ):
-        job = sub.add_parser(name, help=text)
-        job.add_argument("--out", type=Path, default=Path("out/knowledge"))
-        if name == "trade":
-            job.add_argument("rule")
-    check = sub.add_parser("check", help="check a knowledge bundle")
-    check.add_argument("bundle", type=Path)
-    s2 = sub.add_parser("sentinel2", help="download clear scenes for one site")
-    s2.add_argument("site", choices=SITES)
-    s2.add_argument("--start", default="2022-10-01")
-    s2.add_argument("--end", default="2025-09-30")
-    is2 = sub.add_parser("icesat2", help="download every lidar pass over a site")
-    is2.add_argument("site", choices=SITES)
-    a = p.parse_args(argv)
-
-    if a.cmd == "mines":
-        for status, n in mines.refresh(a.data / "reference").items():
-            print(f"{status}: {n}")
-    elif a.cmd == "baseline":
-        for site, g in truth.load(a.data / "truth" / "quarterly.csv").groupby("site"):
-            m = g.ore_milled_kt
-            print(f"{site}: {len(m)} quarters, persistence error {truth.persistence_mape(m):.1%}")
-    elif a.cmd == "backtest":
-        out = a.data / "results"
-        out.mkdir(exist_ok=True)
-        sigs, scores = [], []
-        reported = truth.load(a.data / "truth" / "quarterly.csv")
-        # The first test is frozen to the mines and quarters it was published with.
-        first = reported.site.isin(FIRST_TEST_SITES) & (reported.quarter <= FIRST_TEST_END)
-        for site, g in reported[first].groupby("site"):
-            sig, mask = activity.signals(a.data / "s2" / str(site), FIRST_TEST_END)
-            print(f"{site}: footprint {mask.sum() * activity.PIXEL_KM2:.1f} km2")
-            sigs.append(sig.assign(site=site))
-            scores.append(activity.backtest(sig, g).assign(site=site))
-        pd.concat(sigs).round(4).to_csv(out / "signals.csv", index=False)
-        result = pd.concat(scores).round(3)
-        result.to_csv(out / "backtest.csv", index=False)
-        print(result.to_string(index=False))
-    elif a.cmd == "dam-backtest":
-        dam_backtest(a.data)
-    elif a.cmd == "read":
-        site_plan = plan.load(a.data, a.site)
-        readings.add(site_plan, readings.load(a.file), a.data / "s2" / a.site)
-        plan.save(a.data, site_plan)
-    elif a.cmd == "measure":
-        site_plan = plan.load(a.data, a.site)
-        lidar = a.data / "is2" / f"{a.site}.csv"
-        heights = pd.read_csv(lidar) if lidar.exists() else None
-        features.measure(site_plan, a.data / "s2" / a.site, heights)
-        plan.save(a.data, site_plan)
-    elif a.cmd == "show":
-        print(summary(plan.load(a.data, a.site), a.as_of))
-    elif a.cmd == "why":
-        print(explain(plan.load(a.data, a.feature.split("/")[0]), a.feature))
-    elif a.cmd == "etl":
-        etl.build(Path("."), a.out)
-        return report(a.out)
-    elif a.cmd == "trade":
-        run_trade(a.out, a.rule)
-        return report(a.out)
-    elif a.cmd == "check":
-        return report(a.bundle)
-    elif a.cmd == "sentinel2":
-        out = a.data / "s2" / a.site
-        saved, failed = sentinel2.fetch(SITES[a.site], a.start, a.end, out)
-        print(f"{a.site}: {saved} saved, {failed} failed")
-        return int(failed > 0)
-    else:
-        points, failed = icesat2.fetch(SITES[a.site], a.site, a.data / "is2")
-        print(f"{a.site}: {points} heights saved, {failed} dates failed")
-        return int(failed > 0)
-    return 0
+    a = parser().parse_args(argv)
+    run: Command = a.run
+    return run(a, Layout(a.data))

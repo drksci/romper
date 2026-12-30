@@ -9,10 +9,25 @@ import json
 import math
 from collections import defaultdict
 from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
-LABELS = ("tailings", "pit", "dump", "water", "works", "ground")
+from romper_core.registry import ALWAYS
+
+
+class Label(StrEnum):
+    """What an outlined feature can be."""
+
+    TAILINGS = "tailings"
+    PIT = "pit"
+    DUMP = "dump"
+    WATER = "water"
+    WORKS = "works"
+    GROUND = "ground"
+
+
+LABELS: Final = tuple(label.value for label in Label)
 Support = dict[str, float]
 
 
@@ -45,7 +60,7 @@ class Shape:
         self.evidence = [e for e in self.evidence if (e.method, e.known) != key] + [new]
         self.evidence.sort(key=lambda e: (e.known, e.method))
 
-    def odds(self, as_of: str = "9999") -> dict[str, float]:
+    def odds(self, as_of: str = ALWAYS) -> dict[str, float]:
         """Probability of each label.
 
         Repeats of one method are averaged, so confidence grows only when different
@@ -70,7 +85,7 @@ class Plan:
     site: str
     shapes: list[Shape] = field(default_factory=list)
 
-    def current(self, as_of: str = "9999") -> dict[str, Shape]:
+    def current(self, as_of: str = ALWAYS) -> dict[str, Shape]:
         """Outlines in force on a date. If a newer one is removed, those it replaced return."""
         drawn = [s for s in self.shapes if s.known <= as_of]
         replaced = {old for s in drawn for old in s.replaces}

@@ -9,12 +9,19 @@ from numpy.typing import NDArray
 from rasterio.transform import from_bounds, rowcol
 from rasterio.warp import transform
 
-from romper_survey.activity import changed, chip_grid, composites, rasterise
-from romper_survey.plan import Evidence, Plan, Shape, Support
+from romper_survey.activity import WGS84, changed, chip_grid, composites, rasterise
+from romper_survey.plan import Evidence, Label, Plan, Shape, Support
 
 WINDOW = 4  # quarters looked back over
 LIDAR_WINDOW = 8  # quarters of lidar passes used, because passes are rare
 MIN_POINTS = 5
+# Where one kind of ground gives way to another. Judgements, not calibrated.
+VEGETATED = 0.2  # NDVI
+MOSTLY_WET, PARTLY_WET = 0.6, 0.02  # share of pixels
+DARK = 0.15  # shortwave infrared reflectance
+SMOOTH, ROUGH = 0.12, 0.2  # spread of brightness over its mean
+BUSY, IDLE = 0.3, 0.05  # share of pixels that changed
+RAISED_M, LEVEL_M = 5, 2  # height from the reference surface
 
 Mask = NDArray[np.bool_]
 
@@ -24,34 +31,36 @@ def quarter_end(quarter: str) -> str:
 
 
 def surface_support(wet: float, dark: float, green: float) -> Support:
-    if green > 0.2:
-        return {"ground": 2.0}
-    if wet > 0.6:
-        return {"water": 2.0, "tailings": 0.5}
-    if wet > 0.02:
-        return {"tailings": 1.5, "pit": 0.5}
-    return {"pit": 0.7, "dump": 0.7} if dark < 0.15 else {"ground": 0.5, "works": 0.5}
+    if green > VEGETATED:
+        return {Label.GROUND: 2.0}
+    if wet > MOSTLY_WET:
+        return {Label.WATER: 2.0, Label.TAILINGS: 0.5}
+    if wet > PARTLY_WET:
+        return {Label.TAILINGS: 1.5, Label.PIT: 0.5}
+    return (
+        {Label.PIT: 0.7, Label.DUMP: 0.7} if dark < DARK else {Label.GROUND: 0.5, Label.WORKS: 0.5}
+    )
 
 
 def texture_support(roughness: float) -> Support:
-    if roughness < 0.12:
-        return {"tailings": 0.7, "ground": 0.7, "water": 0.7}
-    return {"pit": 1.0, "dump": 0.5, "works": 0.7} if roughness > 0.2 else {}
+    if roughness < SMOOTH:
+        return {Label.TAILINGS: 0.7, Label.GROUND: 0.7, Label.WATER: 0.7}
+    return {Label.PIT: 1.0, Label.DUMP: 0.5, Label.WORKS: 0.7} if roughness > ROUGH else {}
 
 
 def activity_support(share: float) -> Support:
-    if share > 0.3:
-        return {"tailings": 1.0, "pit": 1.0, "dump": 0.7}
-    return {"ground": 2.0} if share < 0.05 else {}
+    if share > BUSY:
+        return {Label.TAILINGS: 1.0, Label.PIT: 1.0, Label.DUMP: 0.7}
+    return {Label.GROUND: 2.0} if share < IDLE else {}
 
 
 def height_support(metres: float) -> Support:
-    if metres <= -5:
-        return {"pit": 3.0, "tailings": -2.0, "dump": -2.0}
-    if metres >= 5:
-        return {"tailings": 1.5, "dump": 1.5, "pit": -2.0, "ground": -2.0}
-    if abs(metres) <= 2:
-        return {"ground": 0.5, "works": 0.5}  # may also be older than the reference surface
+    if metres <= -RAISED_M:
+        return {Label.PIT: 3.0, Label.TAILINGS: -2.0, Label.DUMP: -2.0}
+    if metres >= RAISED_M:
+        return {Label.TAILINGS: 1.5, Label.DUMP: 1.5, Label.PIT: -2.0, Label.GROUND: -2.0}
+    if abs(metres) <= LEVEL_M:
+        return {Label.GROUND: 0.5, Label.WORKS: 0.5}  # may also be older than the reference surface
     return {}
 
 
@@ -72,7 +81,7 @@ def measure(plan: Plan, folder: Path, heights: pd.DataFrame | None = None) -> No
     dates = np.empty(0, dtype=str)
     if heights is not None and len(heights):
         dates = heights.date.to_numpy(dtype=str)
-        xs, ys = transform("EPSG:4326", crs, heights.lon.tolist(), heights.lat.tolist())
+        xs, ys = transform(WGS84, crs, heights.lon.tolist(), heights.lat.tolist())
         r, c = rowcol(from_bounds(*bounds, size, size), xs, ys)
         rows, cols = np.asarray(r, dtype=int), np.asarray(c, dtype=int)
 

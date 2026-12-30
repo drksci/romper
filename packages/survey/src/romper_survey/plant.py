@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from romper_core.registry import ALWAYS
 
 BASES = ("planned", "assumed", "derived", "reported")  # later ones win over earlier ones
 STREAMS = ("ore", "waste", "tailings", "water", "product")
@@ -38,7 +39,7 @@ class Plant:
     flows: list[dict[str, str]]
     facts: list[Fact]
 
-    def current(self, on: str, known: str = "9999") -> dict[tuple[str, str], Fact]:
+    def current(self, on: str, known: str = ALWAYS) -> dict[tuple[str, str], Fact]:
         """The best fact for each attribute on a date, using only what was published by `known`.
 
         A reported fact beats a planned one however recent the plan is. Between facts of the
@@ -85,7 +86,7 @@ def quarter_days(quarter: str) -> list[str]:
     return days
 
 
-def envelope(plant: Plant, quarter: str, known: str = "9999") -> tuple[float, float]:
+def envelope(plant: Plant, quarter: str, known: str = ALWAYS) -> tuple[float, float]:
     """Thousand tonnes the mills could treat in a quarter: on hard ore, and at most.
 
     Only lines reported as running count, and only from the day they started. This is a
