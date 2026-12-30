@@ -22,3 +22,7 @@ The method is useful if its average error on later passes is lower than that com
 - The shape is fitted with all passes, including later ones.
 - There are only four later passes, and they overlap in time.
 - Tailings tonnes are taken as equal to ore milled.
+
+## Outcome
+
+Run on 30 December 2026. The method did not pass: 28.9% average error against 7.2% for a steady rate. Ore for July to December 2022 came from the half-year report as one figure and was spread evenly. An extra fit that skips the sparse August 2024 pass was added after seeing this result. See [findings](../index.md#turning-rise-into-tonnes).
