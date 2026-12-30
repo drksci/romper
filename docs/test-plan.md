@@ -2,6 +2,28 @@
 
 Each method answers one question and is tested alone. Methods are combined only after each has passed by itself.
 
+## The goal
+
+**Spot something at a site that will change the next company report, early enough to trade before the market knows.** So each method has to pass three gates, in order:
+
+| Gate | Question | Measured against |
+|---|---|---|
+| **1. Detect** | Do we see real changes, without many false alarms? | The list of dated starts and stops |
+| **2. Lead** | Did we know before it was published, and did it predict the surprise in the next report? | Quarterly output against what was expected, using only what was public that day |
+| **3. Trade** | Did acting on the alert make money after costs? | Share prices, from the first trading day after the alert |
+
+A method that fails a gate does not go on to the next. Starts and stops test gate 1 only, because most were announced at once or ahead of time. Gate 2 needs a different list: **quarters that surprised**.
+
+### Gate 2: the surprise test
+
+- **When:** each alert is frozen on the last trading day before the report. A quarterly report usually comes about four weeks after the quarter ends, so the whole quarter can be seen first.
+- **Expected output:** company guidance where it exists, otherwise the same as last quarter. Analyst forecasts would be better but are not free.
+- **A surprise** is output at least 10% above or below what was expected.
+- **Pass:** at mines not used for setup, at least 60% of alerts are followed by a surprise in the direction we said, and that is at least 1.5 times the rate with no alert. This needs at least 30 alerts.
+- **Already announced?** If the company had published the news before our alert, the alert scores nothing.
+
+Gate 3 uses the trader in [decision 6](decisions/0006-knowledge-bundle.md), and its rule is written before prices are looked at. Until gate 2 is passed, no result is evidence about returns.
+
 ## Methods
 
 | | Method | Question it answers | Data | Status |
@@ -27,7 +49,7 @@ A and B, because both can show a mill starting, stopping or switching dams. Thos
 |---|---|---|---|
 | Dated events: first ore, stoppages, new dams, restarts | The answer to check against | [31 events at 21 mines](https://github.com/drksci/romper/blob/main/data/truth/events.csv) | At least 20, over at least 8 mines. **Met**, with the limits below |
 | Quiet periods at the same mines | Counting false alarms | A rule, below | At least 1 year per mine |
-| Tonnes milled each quarter | Second check | 58 quarters, 5 mines | The same for each added mine |
+| Tonnes milled each quarter, with guidance and report date | Gate 2 | 58 quarters, 5 mines, no guidance | At least 60 surprises. We have 14 (9 up, 5 down) in 53 quarter-to-quarter changes, so roughly 20 or more mines |
 | Every usable Sentinel-2 image | Method A | Karlawinda since 2021 | The other mines |
 | Every Sentinel-1 pass | Method B | None | All mines |
 | Daily rainfall | Ruling out rain | None | All mines |
@@ -72,7 +94,7 @@ At each step we record:
 - **Delay:** days from the event to the alert.
 - **Lead:** days from the alert to the company's announcement.
 
-**A method passes** if, at mines not used to set it up, it finds at least 70% of events with no more than one false alarm per mine per year. It must also beat an alert that follows rainfall alone.
+**A method passes gate 1** if, at mines not used to set it up, it finds at least 70% of events with no more than one false alarm per mine per year. It must also beat an alert that follows rainfall alone.
 
 **The sweet spot** is the longest gap between images that, compared with the best step, finds no more than one fewer event, raises no more false alarms and adds no more than 14 days of delay.
 
@@ -85,3 +107,5 @@ These limits are fixed now, before any of the results are seen. Detection settin
 3. Run A and B separately at every step.
 4. Keep, change or drop each one, and record the decision.
 5. Only then test A and B together.
+6. Build the list of surprises and run gate 2 on whatever passed.
+7. Run gate 3 only if gate 2 passes.

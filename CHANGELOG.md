@@ -20,3 +20,4 @@
 - Dated plant models, starting with Karlawinda, and a skill for researching new ones.
 - Test plan that separates each method, its data and its pass rule.
 - 31 dated starts and stops at 21 mines, to test methods against.
+- Test plan now has three gates: detect, lead the report, then trade.
