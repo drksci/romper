@@ -1,7 +1,8 @@
-"""Turn a reader's description of a site into log entries.
+"""Add a reader's description of a site to its plan.
 
 A reader is a person or a vision model. Both fill in the same JSON, so either can
-be swapped for the other. Rings are in image pixels.
+be swapped for the other. Rings are in image pixels, because that is what a reader
+sees, and are stored in the plan as longitude and latitude.
 """
 
 import json
@@ -13,8 +14,8 @@ from rasterio.transform import from_bounds
 from rasterio.warp import transform_geom
 
 from romper.activity import chip_grid
-from romper.features import json_lists, quarter_end
-from romper.ledger import LABELS, Entry, Ledger, outlines
+from romper.features import quarter_end
+from romper.plan import LABELS, Evidence, Plan, Shape
 
 SIZE = 500  # pixels along one side of a site image
 MAX_CONFIDENCE = 0.97
@@ -30,37 +31,29 @@ def support(label: str, confidence: float) -> dict[str, float]:
     return {label: round(math.log(p * (len(LABELS) - 1) / (1 - p)), 3)}
 
 
-def add(ledger: Ledger, reading: dict[str, Any], folder: Path) -> None:
-    """Log a reading, dated by the latest image the reader saw so backtests cannot peek."""
+def add(plan: Plan, reading: dict[str, Any], folder: Path) -> None:
+    """Add a reading, dated by the latest image the reader saw so backtests cannot peek."""
     bounds, crs = chip_grid(folder)
     grid = from_bounds(*bounds, SIZE, SIZE)
     known = quarter_end(max(reading["quarters"]))
-    current = outlines(ledger.live(known))
     for f in reading["features"]:
         weight = support(f["label"], f["confidence"])
         name = f"{reading['site']}/{f['name']}"
         ring = [grid @ tuple(point) for point in [*f["ring"], f["ring"][0]]]
         shape = {"type": "Polygon", "coordinates": [ring]}
         warped: Any = transform_geom(crs, "EPSG:4326", shape, precision=5)
-        geometry = {"type": "Polygon", "coordinates": json_lists(warped["coordinates"])}
+        geometry = {
+            "type": "Polygon",
+            "coordinates": [[list(xy) for xy in warped["coordinates"][0]]],
+        }
         xs, ys = zip(*f["ring"], strict=True)
         pairs = zip(xs, ys, xs[1:] + xs[:1], ys[1:] + ys[:1], strict=True)
         pixels = abs(sum(x0 * y1 - x1 * y0 for x0, y0, x1, y1 in pairs)) / 2
         pixel_km2 = grid.a * -grid.e / 1e6
-        value: dict[str, Any] = {
-            "area_km2": round(pixels * pixel_km2, 3),
-            "geometry": geometry,
-            "reader": reading["reader"],
-        }
-        old = current.get(name)
-        if old is not None and old.value["geometry"] == geometry:
-            basis = old.id
-        else:
-            value["replaces"] = [old.id] if old else []
-            basis = ledger.add(Entry("outline", name, "reading", known, (), {}, value))
+        shape = plan.draw(Shape(name, known, geometry, round(pixels * pixel_km2, 3)))
         seen = {k: f[k] for k in ("state", "why", "confidence")}
         seen |= {"reader": reading["reader"], "quarters": reading["quarters"]}
-        ledger.add(Entry("evidence", name, "reading", known, (basis,), weight, seen))
+        shape.put(Evidence("reading", known, weight, seen))
 
 
 def load(path: Path) -> dict[str, Any]:

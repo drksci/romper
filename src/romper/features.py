@@ -1,4 +1,4 @@
-"""Measure outlined features each quarter and log what the numbers suggest they are."""
+"""Measure outlined features each quarter and record what the numbers suggest they are."""
 
 from pathlib import Path
 from typing import Any
@@ -10,14 +10,13 @@ from rasterio.transform import from_bounds, rowcol
 from rasterio.warp import transform
 
 from romper.activity import changed, chip_grid, composites, rasterise
-from romper.ledger import Entry, Ledger, outlines
+from romper.plan import Evidence, Plan, Shape, Support
 
 WINDOW = 4  # quarters looked back over
 LIDAR_WINDOW = 8  # quarters of lidar passes used, because passes are rare
 MIN_POINTS = 5
 
 Mask = NDArray[np.bool_]
-Support = dict[str, float]
 
 
 def quarter_end(quarter: str) -> str:
@@ -56,23 +55,18 @@ def height_support(metres: float) -> Support:
     return {}
 
 
-def json_lists(v: Any) -> Any:
-    """Tuples to lists, so an entry has the same id before and after saving."""
-    return [json_lists(x) for x in v] if isinstance(v, (list, tuple)) else v
-
-
-def measure(ledger: Ledger, folder: Path, heights: pd.DataFrame | None = None) -> None:
-    """Log measurements for each quarter in which an outline was already known."""
+def measure(plan: Plan, folder: Path, heights: pd.DataFrame | None = None) -> None:
+    """Add measurements for each quarter in which an outline was already known."""
     quarters, cube = composites(folder)
     bounds, crs = chip_grid(folder)
     size = cube.shape[-1]
     change = changed(cube)
     known_masks: dict[str, Mask] = {}
 
-    def mask_of(e: Entry) -> Mask:
-        if e.id not in known_masks:
-            known_masks[e.id] = rasterise(e.value["geometry"], bounds, crs, size)
-        return known_masks[e.id]
+    def mask_of(s: Shape) -> Mask:
+        if s.id not in known_masks:
+            known_masks[s.id] = rasterise(s.geometry, bounds, crs, size)
+        return known_masks[s.id]
 
     rows = cols = np.empty(0, dtype=int)
     dates = np.empty(0, dtype=str)
@@ -90,8 +84,8 @@ def measure(ledger: Ledger, folder: Path, heights: pd.DataFrame | None = None) -
         with np.errstate(all="ignore"):
             wet = (green_band - swir) / (green_band + swir) > 0
             ndvi = (nir - red) / (nir + red)
-        for feature, e in outlines(ledger.live(known)).items():
-            m = mask_of(e)
+        for shape in plan.current(known).values():
+            m = mask_of(shape)
             if not m.any():
                 continue
             level = float(np.nanmean(swir[m]))
@@ -106,8 +100,7 @@ def measure(ledger: Ledger, folder: Path, heights: pd.DataFrame | None = None) -
             measured.append(("activity", {"changed": share}, activity_support(share)))
             for method, numbers, support in measured:
                 rounded: dict[str, Any] = {k: round(v, 3) for k, v in numbers.items()}
-                rounded["quarter"] = q
-                ledger.add(Entry("evidence", feature, method, known, (e.id,), support, rounded))
+                shape.put(Evidence(method, known, support, rounded))
             if heights is not None and len(rows):
                 inside = (rows >= 0) & (rows < size) & (cols >= 0) & (cols < size)
                 inside[inside] &= m[rows[inside], cols[inside]]
@@ -115,15 +108,5 @@ def measure(ledger: Ledger, folder: Path, heights: pd.DataFrame | None = None) -
                 recent = inside & (dates > start) & (dates <= known)
                 if recent.sum() >= MIN_POINTS:
                     metres = round(float(heights.dh[recent].median()), 1)
-                    detail = {"height_m": metres, "points": int(recent.sum()), "quarter": q}
-                    ledger.add(
-                        Entry(
-                            "evidence",
-                            feature,
-                            "height",
-                            known,
-                            (e.id,),
-                            height_support(metres),
-                            detail,
-                        )
-                    )
+                    detail = {"height_m": metres, "points": int(recent.sum())}
+                    shape.put(Evidence("height", known, height_support(metres), detail))

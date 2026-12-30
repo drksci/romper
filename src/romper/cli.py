@@ -2,12 +2,11 @@
 
 import argparse
 import json
-from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
 
-from romper import activity, features, icesat2, ledger, mines, readings, sentinel2, truth
+from romper import activity, features, icesat2, mines, plan, readings, sentinel2, truth
 from romper.sites import SITES
 
 FIRST_TEST_SITES = ("karlawinda", "pilgangoora")
@@ -43,34 +42,24 @@ def dam_backtest(data: Path) -> None:
     print(errors[["model", "last_quarter"]].mean().round(3).to_string())
 
 
-def log_path(data: Path, site: str) -> Path:
-    return data / "ledger" / f"{site}.jsonl"
-
-
-def summary(live: list[ledger.Entry]) -> str:
-    belief = ledger.beliefs(live)
-    lines = [f"{'feature':24}{'km2':>7}  belief"]
-    for name, e in sorted(ledger.outlines(live).items(), key=lambda kv: -kv[1].value["area_km2"]):
-        ranked = sorted(belief.get(name, {}).items(), key=lambda kv: -kv[1])[:2]
+def summary(site: plan.Plan, as_of: str) -> str:
+    lines = [f"{'feature':28}{'km2':>7}  belief"]
+    for name, shape in sorted(site.current(as_of).items(), key=lambda kv: -kv[1].area_km2):
+        ranked = sorted(shape.odds(as_of).items(), key=lambda kv: -kv[1])[:2]
         text = ", ".join(f"{label} {p:.0%}" for label, p in ranked)
-        lines.append(f"{name:24}{e.value['area_km2']:7.2f}  {text}")
+        lines.append(f"{name:28}{shape.area_km2:7.2f}  {text}")
     return "\n".join(lines)
 
 
-def explain(log: ledger.Ledger, feature: str) -> str:
-    standing = {e.id for e in log.live()}
+def explain(site: plan.Plan, name: str) -> str:
     lines = []
-    for e in log.entries:
-        if e.feature != feature:
-            continue
-        shown = {k: v for k, v in e.value.items() if k != "geometry"}
-        mark = "-" if e.kind == "withdraw" else ("+" if e.id in standing else "x")
-        lines.append(
-            f"{mark} {e.id} {e.known} {e.kind}/{e.method} {json.dumps(shown)}"
-            f"{' supports ' + json.dumps(e.support) if e.support else ''}"
-            f"{' from ' + ','.join(e.basis) if e.basis else ''}"
-        )
-    return "\n".join(lines)
+    for shape in (s for s in site.shapes if s.name == name):
+        lines.append(f"{shape.id} {shape.area_km2} km2, replaces {shape.replaces or 'nothing'}")
+        for e in shape.evidence:
+            lines.append(
+                f"  {e.known} {e.method:9}{json.dumps(e.value)} -> {json.dumps(e.support)}"
+            )
+    return "\n".join(lines) or f"no feature called {name}"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -81,18 +70,16 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("baseline", help="error of assuming last quarter's throughput")
     sub.add_parser("backtest", help="compare satellite signals with reported tonnages")
     sub.add_parser("dam-backtest", help="run the pre-set dam outline test (decision 3)")
-    build = sub.add_parser("build", help="log new evidence for a site")
-    build.add_argument("site", choices=SITES)
+    read = sub.add_parser("read", help="add a reading of the imagery to a site plan")
+    read.add_argument("site", choices=SITES)
+    read.add_argument("file", type=Path)
+    measure = sub.add_parser("measure", help="add satellite and lidar measurements to a site plan")
+    measure.add_argument("site", choices=SITES)
     show = sub.add_parser("show", help="what each feature is believed to be")
     show.add_argument("site", choices=SITES)
     show.add_argument("--as-of", default="9999", help="use only data available by this date")
-    show.add_argument("--revision", type=int, help="replay only the first N log entries")
-    why = sub.add_parser("why", help="explain one feature, e.g. karlawinda/001")
+    why = sub.add_parser("why", help="explain one feature, e.g. karlawinda/tsf")
     why.add_argument("feature")
-    undo = sub.add_parser("withdraw", help="withdraw an entry and all that rests on it")
-    undo.add_argument("site", choices=SITES)
-    undo.add_argument("entry")
-    undo.add_argument("reason")
     s2 = sub.add_parser("sentinel2", help="download clear scenes for one site")
     s2.add_argument("site", choices=SITES)
     s2.add_argument("--start", default="2022-10-01")
@@ -127,26 +114,20 @@ def main(argv: list[str] | None = None) -> int:
         print(result.to_string(index=False))
     elif a.cmd == "dam-backtest":
         dam_backtest(a.data)
-    elif a.cmd == "build":
-        log = ledger.load(log_path(a.data, a.site))
+    elif a.cmd == "read":
+        site_plan = plan.load(a.data, a.site)
+        readings.add(site_plan, readings.load(a.file), a.data / "s2" / a.site)
+        plan.save(a.data, site_plan)
+    elif a.cmd == "measure":
+        site_plan = plan.load(a.data, a.site)
         lidar = a.data / "is2" / f"{a.site}.csv"
         heights = pd.read_csv(lidar) if lidar.exists() else None
-        before = len(log.entries)
-        folder = a.data / "s2" / a.site
-        readings.add(log, readings.load(a.data / "readings" / f"{a.site}.json"), folder)
-        features.measure(log, folder, heights)
-        ledger.save(log, log_path(a.data, a.site))
-        print(f"{a.site}: {len(log.entries) - before} new entries, {len(log.entries)} in all")
+        features.measure(site_plan, a.data / "s2" / a.site, heights)
+        plan.save(a.data, site_plan)
     elif a.cmd == "show":
-        print(summary(ledger.load(log_path(a.data, a.site)).live(a.as_of, a.revision)))
+        print(summary(plan.load(a.data, a.site), a.as_of))
     elif a.cmd == "why":
-        print(explain(ledger.load(log_path(a.data, a.feature.split("/")[0])), a.feature))
-    elif a.cmd == "withdraw":
-        log = ledger.load(log_path(a.data, a.site))
-        before = len(log.live())
-        print(log.withdraw(a.entry, a.reason, datetime.now(UTC).date().isoformat()))
-        ledger.save(log, log_path(a.data, a.site))
-        print(f"{before - len(log.live())} entries no longer stand")
+        print(explain(plan.load(a.data, a.feature.split("/")[0]), a.feature))
     elif a.cmd == "sentinel2":
         out = a.data / "s2" / a.site
         saved, failed = sentinel2.fetch(SITES[a.site], a.start, a.end, out)
