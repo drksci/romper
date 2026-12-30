@@ -141,3 +141,67 @@ def test_backtest_finds_a_planted_signal():
     assert got.loc[("changed_km2", "ore_milled_kt"), "rho"] == pytest.approx(1)
     assert got.loc[("changed_km2", "total_moved"), "rho"] == pytest.approx(-1)
     assert got.loc[("changed_km2", "ore_milled_kt"), "p"] < 0.01
+
+
+def planted(site: str, sign: float) -> pd.DataFrame:
+    q = [str(p) for p in pd.period_range("2023Q1", periods=12, freq="Q")]
+    v = np.random.default_rng(3).permutation(12).astype(float)
+    return pd.DataFrame({"site": site, "quarter": q, "s": sign * v, "ore_milled_kt": 100 + v})
+
+
+def test_pooled_finds_shared_signal_and_cancels_opposites():
+    rho, p = activity.pooled(pd.concat([planted("a", 1), planted("b", 1)]), "s", 500)
+    assert rho == pytest.approx(1)
+    assert p < 0.01
+    rho, p = activity.pooled(pd.concat([planted("a", 1), planted("b", -1)]), "s", 500)
+    assert rho == pytest.approx(0, abs=1e-9)
+    assert p > 0.5
+
+
+def test_forecast_uses_only_earlier_quarters():
+    df = planted("a", 1)
+    got = activity.forecast_errors(df, "s")
+    assert len(got) == 6
+    assert got.model.max() < 1e-9
+    df.loc[11, "ore_milled_kt"] = 500.0
+    changed = activity.forecast_errors(df, "s")
+    pd.testing.assert_frame_equal(got.iloc[:-1], changed.iloc[:-1])
+
+
+def write_chips(folder: Path, frames: dict[str, np.ndarray]) -> None:
+    bounds = (700000.0, 7360000.0, 710000.0, 7370000.0)
+    for name, refl in frames.items():
+        bands = (refl * 1e4 + 1000).astype("u2")
+        scl = np.full((1, *refl.shape[1:]), 5, dtype="u2")
+        np.savez(
+            folder / f"{name}.npz",
+            a=np.concatenate([bands, scl]),
+            bounds=bounds,
+            crs="EPSG:32750",
+            offset=1000,
+        )
+
+
+def test_dam_signal_subtracts_control(tmp_path):
+    base = np.full((4, 500, 500), 0.2)
+    rained = base.copy()
+    rained[:, :, ::4] += 0.1  # a quarter of all ground greens up
+    worked = base.copy()
+    worked[:, 200:300, 200:300] += 0.1  # only the dam changes
+    write_chips(
+        tmp_path,
+        {
+            "2024Q1_2024-02-01": base,
+            "2024Q2_2024-05-01": rained,
+            "2024Q3_2024-08-01": base,
+            "2025Q1_2025-02-01": base,
+            "2025Q2_2025-05-01": worked,
+        },
+    )
+    ring = [(704000, 7364000), (706000, 7364000), (706000, 7366000), (704000, 7366000)]
+    utm = {"type": "Polygon", "coordinates": [[*ring, ring[0]]]}
+    geometry = activity.transform_geom("EPSG:32750", "EPSG:4326", utm)
+    got = activity.dam_signals(tmp_path, geometry).set_index("quarter")
+    assert list(got.index) == ["2024Q2", "2024Q3", "2025Q2"]  # 2025Q1 follows a gap
+    assert got.changed["2024Q2"] == pytest.approx(0, abs=0.02)
+    assert got.changed["2025Q2"] == pytest.approx(1, abs=0.05)
