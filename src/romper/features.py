@@ -1,27 +1,20 @@
-"""Find ground features each quarter and log the evidence for what they are."""
+"""Measure outlined features each quarter and log what the numbers suggest they are."""
 
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
-from rasterio.features import shapes
 from rasterio.transform import from_bounds, rowcol
-from rasterio.warp import transform, transform_geom
-from scipy import ndimage
-from scipy.cluster.vq import kmeans2
+from rasterio.warp import transform
 
-from romper.activity import MIN_REPEATS, PIXEL_KM2, changed, chip_grid, composites, rasterise
+from romper.activity import changed, chip_grid, composites, rasterise
 from romper.ledger import Entry, Ledger, outlines
 
 WINDOW = 4  # quarters looked back over
-CLUSTERS = 6
-MIN_KM2 = 0.1
-SAME = 0.5  # overlap needed to be the same feature
-STABLE = 0.85  # overlap above which the outline is not redrawn
-COVERED = 0.5  # share of an old outline inside a new one for it to be replaced
+LIDAR_WINDOW = 8  # quarters of lidar passes used, because passes are rare
+MIN_POINTS = 5
 
 Mask = NDArray[np.bool_]
 Support = dict[str, float]
@@ -29,34 +22,6 @@ Support = dict[str, float]
 
 def quarter_end(quarter: str) -> str:
     return str(pd.Period(quarter, freq="Q").end_time.date())
-
-
-def overlap(a: Mask, b: Mask) -> float:
-    union = int((a | b).sum())
-    return int((a & b).sum()) / union if union else 0.0
-
-
-def segment(cube: NDArray[np.float32], change: Mask) -> list[Mask]:
-    """Patches of alike ground among all that has been disturbed so far."""
-    active = change.sum(axis=0) >= MIN_REPEATS
-    disturbed = ndimage.binary_opening(ndimage.binary_closing(active, iterations=2), iterations=1)
-    if disturbed.sum() * PIXEL_KM2 < MIN_KM2:
-        return []
-    recent = np.nan_to_num(np.median(cube[-WINDOW:], axis=0))
-    smooth_bands = [ndimage.median_filter(band, size=5) for band in recent]
-    look = np.stack(smooth_bands)[:, disturbed].T
-    look = (look - look.mean(axis=0)) / (look.std(axis=0) + 1e-6)
-    _, group = kmeans2(look, CLUSTERS, minit="++", rng=np.random.default_rng(0))
-    painted = np.zeros(disturbed.shape, dtype=np.int16)
-    painted[disturbed] = group + 1
-    patches = []
-    for k in range(1, CLUSTERS + 1):
-        smooth = ndimage.binary_opening(ndimage.binary_closing(painted == k), iterations=1)
-        labels, n = ndimage.label(smooth)
-        sizes = np.bincount(labels.ravel(), minlength=n + 1)
-        keep = [i for i in range(1, n + 1) if sizes[i] * PIXEL_KM2 >= MIN_KM2]
-        patches += [ndimage.binary_fill_holes(labels == i) for i in keep]
-    return sorted(patches, key=lambda m: -int(m.sum()))
 
 
 def surface_support(wet: float, dark: float, green: float) -> Support:
@@ -91,58 +56,13 @@ def height_support(metres: float) -> Support:
     return {}
 
 
-def polygon(mask: Mask, bounds: tuple[float, float, float, float], crs: str) -> dict[str, Any]:
-    grid = from_bounds(*bounds, mask.shape[1], mask.shape[0])
-    rings = [g["coordinates"] for g, v in shapes(mask.astype("u1"), mask, transform=grid) if v]
-    shape = {"type": "MultiPolygon", "coordinates": rings}
-    out: dict[str, Any] = transform_geom(crs, "EPSG:4326", shape, precision=5)
-    return {"type": out["type"], "coordinates": json_lists(out["coordinates"])}
-
-
 def json_lists(v: Any) -> Any:
     """Tuples to lists, so an entry has the same id before and after saving."""
     return [json_lists(x) for x in v] if isinstance(v, (list, tuple)) else v
 
 
-def redraw(
-    ledger: Ledger,
-    site: str,
-    patches: list[Mask],
-    quarter: str,
-    mask_of: Callable[[Entry], Mask],
-    bounds: tuple[float, float, float, float],
-    crs: str,
-) -> None:
-    """Log new outlines. A patch keeps an old name if it covers mostly the same ground."""
-    known = quarter_end(quarter)
-    current = outlines(ledger.live(known))
-    count = len({e.feature for e in ledger.entries if e.kind == "outline"})
-    taken: set[str] = set()
-    for patch in patches:
-        scored = [(overlap(patch, mask_of(e)), f) for f, e in current.items() if f not in taken]
-        best, feature = max(scored, default=(0.0, ""))
-        if best < SAME:
-            count += 1
-            feature = f"{site}/{count:03d}"
-        taken.add(feature)
-        if best >= STABLE:
-            continue
-        old = [
-            e.id
-            for f, e in current.items()
-            if f == feature or (patch & mask_of(e)).sum() >= COVERED * mask_of(e).sum()
-        ]
-        value = {
-            "quarter": quarter,
-            "area_km2": round(float(patch.sum() * PIXEL_KM2), 3),
-            "geometry": polygon(patch, bounds, crs),
-            "replaces": old,
-        }
-        ledger.add(Entry("outline", feature, "segment", known, (), {}, value))
-
-
-def update(ledger: Ledger, site: str, folder: Path, heights: pd.DataFrame | None = None) -> None:
-    """Log every quarter in turn, using only data available by then."""
+def measure(ledger: Ledger, folder: Path, heights: pd.DataFrame | None = None) -> None:
+    """Log measurements for each quarter in which an outline was already known."""
     quarters, cube = composites(folder)
     bounds, crs = chip_grid(folder)
     size = cube.shape[-1]
@@ -165,8 +85,6 @@ def update(ledger: Ledger, site: str, folder: Path, heights: pd.DataFrame | None
     for i in range(WINDOW, len(quarters)):
         q, known = quarters[i], quarter_end(quarters[i])
         window = slice(i - WINDOW, i)
-        if (i - WINDOW) % WINDOW == 0:
-            redraw(ledger, site, segment(cube[: i + 1], change[:i]), q, mask_of, bounds, crs)
 
         green_band, red, nir, swir = cube[i]
         with np.errstate(all="ignore"):
@@ -193,9 +111,9 @@ def update(ledger: Ledger, site: str, folder: Path, heights: pd.DataFrame | None
             if heights is not None and len(rows):
                 inside = (rows >= 0) & (rows < size) & (cols >= 0) & (cols < size)
                 inside[inside] &= m[rows[inside], cols[inside]]
-                start = quarter_end(quarters[i - 1])
+                start = quarter_end(str(pd.Period(q, freq="Q") - LIDAR_WINDOW))
                 recent = inside & (dates > start) & (dates <= known)
-                if recent.sum() >= 5:
+                if recent.sum() >= MIN_POINTS:
                     metres = round(float(heights.dh[recent].median()), 1)
                     detail = {"height_m": metres, "points": int(recent.sum()), "quarter": q}
                     ledger.add(

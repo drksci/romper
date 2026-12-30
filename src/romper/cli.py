@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from romper import activity, features, icesat2, ledger, mines, sentinel2, truth
+from romper import activity, features, icesat2, ledger, mines, readings, sentinel2, truth
 from romper.sites import SITES
 
 FIRST_TEST_SITES = ("karlawinda", "pilgangoora")
@@ -132,7 +132,9 @@ def main(argv: list[str] | None = None) -> int:
         lidar = a.data / "is2" / f"{a.site}.csv"
         heights = pd.read_csv(lidar) if lidar.exists() else None
         before = len(log.entries)
-        features.update(log, a.site, a.data / "s2" / a.site, heights)
+        folder = a.data / "s2" / a.site
+        readings.add(log, readings.load(a.data / "readings" / f"{a.site}.json"), folder)
+        features.measure(log, folder, heights)
         ledger.save(log, log_path(a.data, a.site))
         print(f"{a.site}: {len(log.entries) - before} new entries, {len(log.entries)} in all")
     elif a.cmd == "show":
