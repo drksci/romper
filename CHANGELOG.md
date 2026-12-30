@@ -11,3 +11,5 @@
 - Dam outline test with a control area, rules set in advance. It did not pass.
 - One versioned GeoJSON survey plan per site, with the evidence and label odds for each feature.
 - Every ICESat-2 pass over a site, as height above the Copernicus surface.
+- Labels read from imagery checked against lidar: 11 of 15 agreed.
+- First look at tailings dam rise from lidar.

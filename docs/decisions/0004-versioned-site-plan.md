@@ -40,6 +40,10 @@ The [readings](https://github.com/drksci/romper/tree/ce7ca61/data/readings) were
 
 Features need at least five lidar points. Features read as idle or empty are left out, because they may be older than the reference surface or not yet filled. All results are published.
 
+### Outcome
+
+11 of 15 tested features agreed. Three more had lidar points but were left out as idle or empty. See [findings](../index.md#site-plans). The table can be rebuilt with `scripts/height_check.py`.
+
 ## Consequences
 
 The weights given to each measurement are judgements, not calibrated values. Stated confidence should not be read as a tested probability until enough features have been checked against an independent source.

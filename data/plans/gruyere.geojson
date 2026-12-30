@@ -4,12 +4,13 @@
    "properties": {
     "name": "gruyere/dump-north",
     "label": "dump",
-    "odds": {"tailings": 0.066, "pit": 0.18, "dump": 0.608, "water": 0.024, "works": 0.081, "ground": 0.04},
+    "odds": {"tailings": 0.094, "pit": 0.008, "dump": 0.863, "water": 0.008, "works": 0.026, "ground": 0.002},
     "known": "2026-09-30",
     "area_km2": 0.95,
     "replaces": [],
     "evidence": [
      {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.478}},
+     {"method": "height", "known": "2026-09-30", "support": {"tailings": 1.5, "dump": 1.5, "pit": -2.0, "ground": -2.0}, "value": {"height_m": 22.3, "points": 93}},
      {"method": "reading", "known": "2026-09-30", "support": {"dump": 2.015}, "value": {"state": "active", "why": "Pale rock with small puddles, moved outward by 2026.", "confidence": 0.6, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
      {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.002, "swir": 0.41, "ndvi": 0.054}},
      {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.23}}
@@ -19,12 +20,13 @@
    "properties": {
     "name": "gruyere/dump-southwest",
     "label": "dump",
-    "odds": {"tailings": 0.029, "pit": 0.079, "dump": 0.719, "water": 0.029, "works": 0.096, "ground": 0.048},
+    "odds": {"tailings": 0.037, "pit": 0.003, "dump": 0.922, "water": 0.008, "works": 0.028, "ground": 0.002},
     "known": "2026-09-30",
     "area_km2": 0.405,
     "replaces": [],
     "evidence": [
      {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.12}},
+     {"method": "height", "known": "2026-09-30", "support": {"tailings": 1.5, "dump": 1.5, "pit": -2.0, "ground": -2.0}, "value": {"height_m": 33.3, "points": 46}},
      {"method": "reading", "known": "2026-09-30", "support": {"dump": 2.708}, "value": {"state": "idle", "why": "Terraced rock, little change.", "confidence": 0.75, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
      {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.0, "swir": 0.283, "ndvi": 0.095}},
      {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.287}}
@@ -34,12 +36,13 @@
    "properties": {
     "name": "gruyere/dump-west",
     "label": "dump",
-    "odds": {"tailings": 0.008, "pit": 0.022, "dump": 0.952, "water": 0.003, "works": 0.01, "ground": 0.005},
+    "odds": {"tailings": 0.009, "pit": 0.001, "dump": 0.988, "water": 0.001, "works": 0.002, "ground": 0.0},
     "known": "2026-09-30",
     "area_km2": 1.713,
     "replaces": [],
     "evidence": [
      {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.348}},
+     {"method": "height", "known": "2026-09-30", "support": {"tailings": 1.5, "dump": 1.5, "pit": -2.0, "ground": -2.0}, "value": {"height_m": 27.4, "points": 274}},
      {"method": "reading", "known": "2026-09-30", "support": {"dump": 4.554}, "value": {"state": "active", "why": "Dark rock spreading west and south since 2024.", "confidence": 0.95, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
      {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.0, "swir": 0.205, "ndvi": 0.027}},
      {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.393}}
@@ -94,12 +97,13 @@
    "properties": {
     "name": "gruyere/tsf",
     "label": "tailings",
-    "odds": {"tailings": 0.99, "pit": 0.006, "dump": 0.002, "water": 0.001, "works": 0.001, "ground": 0.001},
+    "odds": {"tailings": 0.998, "pit": 0.0, "dump": 0.002, "water": 0.0, "works": 0.0, "ground": 0.0},
     "known": "2026-09-30",
     "area_km2": 2.405,
     "replaces": [],
     "evidence": [
      {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.562}},
+     {"method": "height", "known": "2026-09-30", "support": {"tailings": 1.5, "dump": 1.5, "pit": -2.0, "ground": -2.0}, "value": {"height_m": 14.6, "points": 165}},
      {"method": "reading", "known": "2026-09-30", "support": {"tailings": 5.086}, "value": {"state": "active", "why": "Round cell, central decant and pond.", "confidence": 0.97, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
      {"method": "surface", "known": "2026-09-30", "support": {"tailings": 1.5, "pit": 0.5}, "value": {"wet": 0.043, "swir": 0.232, "ndvi": 0.014}},
      {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.29}}

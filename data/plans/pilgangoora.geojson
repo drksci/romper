@@ -4,12 +4,13 @@
    "properties": {
     "name": "pilgangoora/dump-south",
     "label": "dump",
-    "odds": {"tailings": 0.047, "pit": 0.047, "dump": 0.704, "water": 0.047, "works": 0.077, "ground": 0.077},
+    "odds": {"tailings": 0.06, "pit": 0.002, "dump": 0.9, "water": 0.013, "works": 0.022, "ground": 0.003},
     "known": "2026-09-30",
     "area_km2": 0.707,
     "replaces": [],
     "evidence": [
      {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.19}},
+     {"method": "height", "known": "2026-09-30", "support": {"tailings": 1.5, "dump": 1.5, "pit": -2.0, "ground": -2.0}, "value": {"height_m": 19.5, "points": 125}},
      {"method": "reading", "known": "2026-09-30", "support": {"dump": 2.708}, "value": {"state": "active", "why": "Terraced block with haul roads on top.", "confidence": 0.75, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
      {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.0, "swir": 0.347, "ndvi": 0.03}},
      {"method": "texture", "known": "2026-09-30", "support": {}, "value": {"roughness": 0.187}}
@@ -19,12 +20,13 @@
    "properties": {
     "name": "pilgangoora/pit-east",
     "label": "pit",
-    "odds": {"tailings": 0.012, "pit": 0.946, "dump": 0.015, "water": 0.005, "works": 0.015, "ground": 0.007},
+    "odds": {"tailings": 0.0, "pit": 0.998, "dump": 0.0, "water": 0.0, "works": 0.001, "ground": 0.0},
     "known": "2026-09-30",
     "area_km2": 0.488,
     "replaces": [],
     "evidence": [
      {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.511}},
+     {"method": "height", "known": "2026-09-30", "support": {"pit": 3.0, "tailings": -2.0, "dump": -2.0}, "value": {"height_m": -102.3, "points": 78}},
      {"method": "reading", "known": "2026-09-30", "support": {"pit": 3.344}, "value": {"state": "active", "why": "Benched walls in deep shadow.", "confidence": 0.85, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
      {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.002, "swir": 0.296, "ndvi": 0.021}},
      {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.326}}
@@ -33,13 +35,14 @@
    "geometry": {"type": "Polygon", "coordinates": [[[118.90245, -21.03518], [118.90819, -21.03313], [118.90864, -21.03819], [118.90792, -21.04181], [118.90548, -21.04689], [118.90256, -21.04421], [118.90175, -21.04061], [118.90245, -21.03518]]]},
    "properties": {
     "name": "pilgangoora/pit-north",
-    "label": "pit",
-    "odds": {"tailings": 0.03, "pit": 0.745, "dump": 0.049, "water": 0.03, "works": 0.098, "ground": 0.049},
+    "label": "dump",
+    "odds": {"tailings": 0.226, "pit": 0.172, "dump": 0.373, "water": 0.05, "works": 0.167, "ground": 0.011},
     "known": "2026-09-30",
     "area_km2": 0.757,
     "replaces": [],
     "evidence": [
      {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.177}},
+     {"method": "height", "known": "2026-09-30", "support": {"tailings": 1.5, "dump": 1.5, "pit": -2.0, "ground": -2.0}, "value": {"height_m": 22.4, "points": 40}},
      {"method": "reading", "known": "2026-09-30", "support": {"pit": 2.228}, "value": {"state": "active", "why": "Pale floor inside dark benches from 2025. Could be a dump in 2024.", "confidence": 0.65, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
      {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.008, "swir": 0.301, "ndvi": 0.017}},
      {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.272}}
@@ -64,12 +67,13 @@
    "properties": {
     "name": "pilgangoora/plant",
     "label": "works",
-    "odds": {"tailings": 0.043, "pit": 0.043, "dump": 0.016, "water": 0.01, "works": 0.878, "ground": 0.01},
+    "odds": {"tailings": 0.028, "pit": 0.028, "dump": 0.01, "water": 0.006, "works": 0.919, "ground": 0.01},
     "known": "2026-09-30",
     "area_km2": 0.6,
     "replaces": [],
     "evidence": [
      {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.256}},
+     {"method": "height", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"height_m": 0.6, "points": 88}},
      {"method": "reading", "known": "2026-09-30", "support": {"works": 3.807}, "value": {"state": "active", "why": "Small regular buildings and lined ponds.", "confidence": 0.9, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
      {"method": "surface", "known": "2026-09-30", "support": {"tailings": 1.5, "pit": 0.5}, "value": {"wet": 0.034, "swir": 0.387, "ndvi": 0.047}},
      {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.243}}
@@ -79,12 +83,13 @@
    "properties": {
     "name": "pilgangoora/tsf-north",
     "label": "tailings",
-    "odds": {"tailings": 0.966, "pit": 0.01, "dump": 0.008, "water": 0.004, "works": 0.006, "ground": 0.006},
+    "odds": {"tailings": 0.99, "pit": 0.0, "dump": 0.008, "water": 0.001, "works": 0.001, "ground": 0.0},
     "known": "2026-09-30",
     "area_km2": 0.792,
     "replaces": [],
     "evidence": [
      {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.602}},
+     {"method": "height", "known": "2026-09-30", "support": {"tailings": 1.5, "dump": 1.5, "pit": -2.0, "ground": -2.0}, "value": {"height_m": 17.4, "points": 137}},
      {"method": "reading", "known": "2026-09-30", "support": {"tailings": 4.554}, "value": {"state": "drying", "why": "Two walled cells. The pond alternates between them, then is gone in 2026Q3.", "confidence": 0.95, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
      {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.0, "swir": 0.409, "ndvi": 0.03}},
      {"method": "texture", "known": "2026-09-30", "support": {}, "value": {"roughness": 0.171}}
@@ -109,12 +114,13 @@
    "properties": {
     "name": "pilgangoora/tsf-west",
     "label": "tailings",
-    "odds": {"tailings": 0.977, "pit": 0.01, "dump": 0.004, "water": 0.002, "works": 0.005, "ground": 0.002},
+    "odds": {"tailings": 0.972, "pit": 0.01, "dump": 0.004, "water": 0.002, "works": 0.008, "ground": 0.004},
     "known": "2026-09-30",
     "area_km2": 1.885,
     "replaces": [],
     "evidence": [
      {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.287}},
+     {"method": "height", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"height_m": 1.0, "points": 315}},
      {"method": "reading", "known": "2026-09-30", "support": {"tailings": 4.554}, "value": {"state": "filling", "why": "Walled rectangle. Bare ground in 2025Q3, pale fill and a pond by 2026Q3.", "confidence": 0.95, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
      {"method": "surface", "known": "2026-09-30", "support": {"tailings": 1.5, "pit": 0.5}, "value": {"wet": 0.228, "swir": 0.368, "ndvi": 0.036}},
      {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.209}}
