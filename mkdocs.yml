@@ -22,6 +22,7 @@ nav:
   - Findings: index.md
   - Data options and prices: options.md
   - Method: method.md
+  - Test plan: test-plan.md
   - Architecture: architecture.md
   - Decisions:
       - Open data first: decisions/0001-open-data-first.md
