@@ -1,0 +1,28 @@
+site_name: romper
+site_description: Can satellites and lidar track what Australian mines process each quarter?
+site_url: https://drksci.github.io/romper/
+repo_url: https://github.com/drksci/romper
+edit_uri: edit/main/docs/
+theme:
+  name: material
+  font: false
+  features: [navigation.sections, content.action.edit]
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      toggle: {icon: material/weather-sunny, name: Light mode}
+markdown_extensions: [admonition, tables, toc: {permalink: true}]
+validation: {links: {anchors: warn}}
+nav:
+  - Findings: index.md
+  - Data options and prices: options.md
+  - Method: method.md
+  - Architecture: architecture.md
+  - Decisions:
+      - Open data first: decisions/0001-open-data-first.md
+      - Throughput before price: decisions/0002-throughput-before-price.md

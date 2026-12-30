@@ -1,0 +1,42 @@
+[project]
+name = "romper"
+version = "0.1.0"
+description = "Mine activity and tailings signals from open satellite and lidar data, tested against reported tonnages"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["numpy>=2", "pandas>=2.2", "rasterio>=1.4", "requests>=2.32", "scipy>=1.14"]
+
+[project.scripts]
+romper = "romper.cli:main"
+
+[dependency-groups]
+dev = ["mypy>=1.13", "pytest>=8", "pytest-cov>=6", "ruff>=0.8", "types-requests", "pandas-stubs", "scipy-stubs"]
+docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.5,<10", "matplotlib>=3.9"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/romper"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "S", "PT"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+strict = true
+packages = ["romper"]
+[[tool.mypy.overrides]]
+module = ["rasterio.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"

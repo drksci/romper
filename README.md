@@ -1,0 +1,38 @@
+# romper
+
+Can open satellite and lidar data show how much ore an Australian mine processed, before the company reports it?
+
+This is early research. It has reported tonnages for two ASX-listed mines, a Sentinel-2 pipeline, an ICESat-2 lidar reader and a baseline to test against. It does not forecast share prices, and nothing here is financial advice.
+
+**[Findings and documentation](https://drksci.github.io/romper/)**
+
+## Run it
+
+Needs [uv](https://docs.astral.sh/uv/). No accounts or API keys are required.
+
+```sh
+uv sync
+uv run romper baseline                      # error of "same as last quarter"
+uv run romper sentinel2 pilgangoora         # download clear scenes, resumable
+uv run romper sentinel2 karlawinda
+uv run romper backtest                      # compare signals with reported tonnages
+uv run romper icesat2 pilgangoora 2024-04-24
+uv run romper mines                         # refresh mine locations
+```
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/romper` | Python package and command line |
+| `tests` | Offline tests, including checks on published figures |
+| `data/reference` | Mine locations from Geoscience Australia |
+| `data/truth` | Reported quarterly tonnages, each with its source |
+| `data/results` | Backtest output |
+| `docs` | Site content and decision records |
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to make a change.
+
+## Licence
+
+Code is MIT. Mine locations are © Commonwealth of Australia (Geoscience Australia) 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tonnages are facts taken from the company reports linked in the data file.
