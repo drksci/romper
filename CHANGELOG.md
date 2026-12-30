@@ -5,4 +5,5 @@
 - Mine locations from Geoscience Australia.
 - Reported quarterly tonnages for Karlawinda and Pilgangoora.
 - Resumable Sentinel-2 downloads, ICESat-2 height reader and height error calculator.
-- First backtest of surface change and wet area against reported tonnages.
+- First backtest of surface change and wet area against reported tonnages, which found no reliable signal.
+- rasterio held at 1.4.3, the last release with macOS 13 builds; Python 3.12 and 3.13 supported.

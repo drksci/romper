@@ -2,7 +2,7 @@
 
 Nearly every tonne of ore that goes through a mill leaves tailings behind. If the growth of a tailings dam can be measured from space, it should show how much ore a mine processed before the company reports it. This project tests that on Australian mines.
 
-**So far, precision is the main obstacle.** Free lidar often misses the dam, and paid satellite height models are too coarse for quarterly tonnage at a steady mine.
+**No usable signal has been found yet, and precision is the main obstacle.** Free lidar often misses the dam, and paid satellite height models are too coarse for quarterly tonnage at a steady mine.
 
 ## A simple forecast is hard to improve on
 
@@ -45,7 +45,28 @@ ICESat-2 measures heights along narrow lines. On 24 April 2024 its nearest retur
 
 ## Surface change backtest
 
-The first test compares quarterly surface change and wet area from Sentinel-2 with reported tonnages at both mines. The [method](method.md) was fixed first. Results are pending.
+**The first satellite test found no reliable signal.** It compared quarterly changed area and wet area from Sentinel-2 with reported tonnages.
+
+| Mine | Satellite signal | Reported figure | Quarters | Rank correlation | p |
+|---|---|---|---|---|---|
+| Karlawinda | Changed area | Ore milled | 11 | -0.29 | 0.39 |
+| Karlawinda | Changed area | Total moved | 11 | 0.62 | 0.05 |
+| Karlawinda | Wet area | Ore milled | 11 | -0.17 | 0.60 |
+| Karlawinda | Wet area | Total moved | 11 | -0.02 | 0.97 |
+| Pilgangoora | Changed area | Ore milled | 10 | 0.15 | 0.68 |
+| Pilgangoora | Changed area | Total moved | 10 | -0.13 | 0.73 |
+| Pilgangoora | Wet area | Ore milled | 10 | 0.54 | 0.11 |
+| Pilgangoora | Wet area | Total moved | 10 | -0.39 | 0.25 |
+
+One result reaches p = 0.05, but with eight comparisons a result like that is likely enough by chance. It also did not repeat at Pilgangoora.
+
+![False-colour satellite images of both mines with the mapped footprint outlined](assets/footprints.png)
+
+*Mapped footprints in cyan over July to September 2025 imagery. Each box is 10 km wide. Contains modified Copernicus Sentinel data 2025.*
+
+Karlawinda's footprint runs into a creek line west of the mine, so plant growth is probably being counted as mining there. That weakens its strongest result further. The settings were not changed after seeing the results.
+
+The [method](method.md) was fixed first. Next, the same comparison should be run inside dam outlines drawn by hand, with rainfall and vegetation accounted for, on more mines and quarters.
 
 ## Not financial advice
 

@@ -1,0 +1,9 @@
+signal,target,quarters,rho,p,site
+changed_km2,ore_milled_kt,11,-0.287,0.391,karlawinda
+changed_km2,total_moved,11,0.618,0.05,karlawinda
+wet_km2,ore_milled_kt,11,-0.173,0.603,karlawinda
+wet_km2,total_moved,11,-0.018,0.971,karlawinda
+changed_km2,ore_milled_kt,10,0.152,0.678,pilgangoora
+changed_km2,total_moved,10,-0.127,0.734,pilgangoora
+wet_km2,ore_milled_kt,10,0.539,0.11,pilgangoora
+wet_km2,total_moved,10,-0.394,0.254,pilgangoora
