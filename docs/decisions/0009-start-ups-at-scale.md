@@ -69,3 +69,4 @@ Stops are scored the same way but reported as a second result. A pass shows only
 - **Shared light:** nine mines sit beside a town, port or other plant and are scored separately. They are marked in `data/truth/startup_sites.csv`. Villages and hamlets were allowed.
 - **Main sample now:** 41 starts at 31 mines. The mark of 49 stands. Another 24 starts can join if their location is confirmed from daytime images. That check comes before scoring and does not look at lights.
 - Monthly light is the main test, as first written. Nightly light is a separate test with its own rule.
+- **Locations checked on daytime images** the same day: 16 of 20 show the mine within about 1.5 km of the point. Amaam North and Ardmore are too far off, and Lewis and Poplar Grove are unclear, so those four are left out. **Final main sample: 62 starts at 45 mines.**
