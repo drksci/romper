@@ -25,3 +25,4 @@
 - The trader now scores satellite methods against gates 1 and 2, and holds back rules whose method has not passed.
 - The Trader workflow runs whenever Data succeeds. `romper trade` is now `romper-trader`.
 - Mines that had already been studied are no longer in the scoring half of the test.
+- First look at water on tailings dams around nine known events. It showed three of five starts and one of four stops, all after the news.
