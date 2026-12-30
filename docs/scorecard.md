@@ -24,6 +24,7 @@ Every experiment gets one row here, whether it worked or not. The question is al
 | **Gas use** (Telfer) | Direction of tonnes right | **72%** (18 of 25) | 60% | 70% | 🟢 |
 | | Odds the link to tonnes is chance | **0.01%** | 10% | 5% | 🟢 |
 | | Shutdowns where gas fell 30% | **50%** (2 of 4) | 50% | 70% | 🟡 |
+| **Biggest share moves** | Caused by a site event that began 5+ sessions before the news | **2%** (1 of 60) | 10% | 25% | 🔴 |
 | **Radar stillness, tyre tracks** | Events found | not tested | 50% | 70% | ⚪ |
 
 The Proven marks were set before the results. The Promising marks were added on 30 December 2026, after these results were known, so they only decide what gets a second try. All scores are from setup mines, and Proven in full needs the unseen mines.
@@ -54,6 +55,7 @@ Gas use comes from the [Gas Bulletin Board (WA)](https://gbbwa.aemo.com.au), pub
 | 10 | Do tonnage surprises move prices? | Yes | 5 companies, 18 quarters | 2 surprises, needed 10. No prices read | – | Stopped. Look at events instead |
 | 11 | Dam water, 2018 to 2026 | Rule fixed after row 4 | 14 events, 9 mines | 5 of 14 found. 0.40 false alarms a year | No, 6 days after | Not shown |
 | 12 | Night lights, 2018 to 2026 | Yes | 16 events, 10 mines | 5 of 16 found. 0.27 false alarms a year | Starts sometimes, stops no | Not shown. Test early brightening under a new rule |
+| 13 | [What caused the biggest share moves?](decisions/0008-biggest-moves.md) | Yes | 12 companies, 60 moves and 60 random days | 3 site events, 1 of them early | – | Not shown |
 
 Rows 4, 6, 11 and 12 use the shared scoring code. Row 5 used its own first rule, and row 12 replaces it.
 
