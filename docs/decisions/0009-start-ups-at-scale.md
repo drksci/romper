@@ -1,0 +1,63 @@
+# 9. Test start-ups on enough unseen mines
+
+Status: accepted, 31 December 2026. Written before any light was read at these mines.
+
+## Context
+
+The tests so far were too small to prove a method or rule it out.
+
+| Test | Result | True rate could be (95%) |
+|---|---|---|
+| Night lights | 5 of 16, 31% | 11% to 59% |
+| Dam water | 5 of 14, 36% | 13% to 65% |
+| Rain | 7 of 16, 44% | 20% to 70% |
+
+Events at one mine also share its quirks, so ten mines are fewer than they look. Sample sizes needed for an 80% chance of seeing a real effect (two-sided 5% test):
+
+| To show | Independent cases needed |
+|---|---|
+| 70% found, against a coin toss | 49 events |
+| 60% right, when 40% is usual | 49 alerts |
+| A correlation of 0.5 | 29 pairs |
+| A correlation of 0.3 | 85 pairs |
+| An average gain of 2% a trade, with a 10% spread | 196 trades |
+
+At the ten panel mines, lights brightened in the nine months before 6 of 10 start-ups. That clue was found after looking, so it proves nothing until it holds at other mines.
+
+## Question
+
+Do lights brighten before a mine starts, more often than they would by chance?
+
+## Sample
+
+- About 75 start-ups since 2013 at mines never used here, from a list made without looking at lights or prices. Later stops and restarts at the same mines are included.
+- Every month from January 2012 to November 2026, so each mine gives years in which nothing happened.
+- **Control sites:** 60 developing or idle mines from the Geoscience Australia lists, in the random order saved in `data/truth/startup_controls.csv` (seed 9). The first 60 that are not on the start-up list or within 12 km of a mine on it are used. The start-up list holds only mines that did start, so without these we could not tell how often lights rise at projects that never do.
+- Left out before scoring: mines without a checked location, events without 9 months of light before the window opens, and sites whose 5 km circle holds a town or another working mine. The last group is also scored separately.
+
+## Rule, unchanged from the panel
+
+The night-lights detector as it stands in `alerts.py`. No limit is changed.
+
+- **When it is known:** 30 days after the month ends. The old scoring used the month end, which was too early.
+- **A start is found** if a brighter alert is known between 275 days before the event and 90 days after it. "Early" means known before the event.
+- **A stop is found** if a darker alert is known between 14 days before and 90 days after.
+- **Chance:** each mine's alerts are moved together by a random time, wrapping round, 2,000 times. Mines are the unit, so ranges come from resampling whole mines.
+
+## Marks
+
+At least 49 start-ups must be scored. Otherwise the answer is "not enough data".
+
+| Grade | Starts found | Known before the start | False alarms per mine a year | Against chance |
+|---|---|---|---|---|
+| Proven | 70% or more, and the low end of its range above 50% | 50% or more | 1 or fewer | odds of luck under 1% |
+| Promising | 50% or more | 30% or more | 2 or fewer | odds of luck under 1% |
+| Not shown | anything less | | | |
+
+Stops are scored the same way but reported as a second result. A pass shows only that the signal is real. Whether it beats the company's own guidance, and pays, are the next two tests.
+
+## Second results, stated now
+
+- Size: does the rise in light grow with the size of the mine? Rank correlation, one pair per mine.
+- New mines against restarts, and Australia against elsewhere.
+- Output: the change in light against the change in reported ore, quarter by quarter, at the five mines with reports. There are 58 quarters at only five mines, so this can suggest but not prove.
