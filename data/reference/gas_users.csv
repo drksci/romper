@@ -1,0 +1,43 @@
+facility,name,category
+LU-ALCOAKW,Alcoa Kwinana,MINERALS_PROCESSING
+LU-ALCOAPJ,Alcoa Pinjarra,MINERALS_PROCESSING
+LU-ALCOAWP,Alcoa Wagerup,MINERALS_PROCESSING
+LU-BPKWINA,BP Refinery (Kwinana),OTHER
+LU-CBRNPWR,Cockburn Power Station,ELECTRICITY
+LU-CLPS,Cape Lambert Power Station,MINING
+LU-CSBPAM,CSBP Ammonia Production Facility,INDUSTRIAL
+LU-HEGT,HEGT,ELECTRICITY
+LU-KARRAPS,Karratha Power Station,ELECTRICITY
+LU-KGP,Karratha Gas Plant,OTHER
+LU-KMRTPWR,Kemerton Power Station,ELECTRICITY
+LU-KWINCOG,Kwinana Cogeneration Plant,ELECTRICITY
+LU-KWINGT1,Perth Energy Kwinana GT1,ELECTRICITY
+LU-KWINRF,Kwinana Nickel Refinery,MINERALS_PROCESSING
+LU-MAITLND,Maitland LNG Plant,OTHER
+LU-MNGRPWR,Mungarra Power Station,ELECTRICITY
+LU-MTKEITH,Mount Keith Power Station,MINING
+LU-MURRIN,Murrin Murrin Nickel Cobalt Project,MINING
+LU-NEWMAN,Newman Power Station,MINING
+LU-NGENBUP,NewGen Neerabup GT1,ELECTRICITY
+LU-NGENKWI,NewGen Kwinana CCG1,ELECTRICITY
+LU-PARABUR,Paraburdoo Power Station,MINING
+LU-PARKPS,Parkeston Power Station,MINING
+LU-PHEDLND,Port Hedland Power Station,MINING
+LU-PINJCG,Pinjarra Cogeneration,ELECTRICITY
+LU-PJPWR,Pinjar Power Station,ELECTRICITY
+LU-SHPS,South Hedland Power Station,ELECTRICITY
+LU-SINOIRN,Sino Iron Project Power Station,MINING
+LU-SOLOMON,Solomon,MINING
+LU-SOPWRST,Solomon Power Station,MINING
+LU-SOUTSYS,Southern System Power Station,MINING
+LU-TIWESCG,Tronox Management Cogen,ELECTRICITY
+LU-TLFGOLD,Telfer Gold Mine,MINING
+LU-WAGERUP,Wagerup Power Station ,ELECTRICITY
+LU-WAPS,West Angeles Power Station,MINING
+LU-WESGAS,Wesfarmers Gas Limited,OTHER
+LU-WHEATS,Wheatstone Plant,OTHER
+LU-WLPG,Wesfarmers LPG,OTHER
+LU-WRSLYAL,Worsley Alumina,MINERALS_PROCESSING
+LU-YARA,Yara Pilbara Liquid Ammonia Plant,INDUSTRIAL
+LU-YARNIMA,Yarnima Power Station,MINING
+LU-YURRALI,Yurrali Maya Power Station,MINING
