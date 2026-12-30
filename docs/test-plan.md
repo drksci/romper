@@ -29,7 +29,8 @@ Gate 3 uses the trader in [decision 6](decisions/0006-knowledge-bundle.md), and 
 
 | | Method | Question it answers | Data | Status |
 |---|---|---|---|---|
-| **A** | Dam wetness | Is fresh tailings arriving, and at which dam? | Sentinel-2, 10–20 m | **Test now** |
+| **A** | Dam wetness | Is fresh tailings arriving, and at which dam? | Sentinel-2, 10–20 m | **[First look done](dam-water.md).** Sees some starts, few stops |
+| **K** | Night lights | Has the plant or camp gone dark? | NASA Black Marble, nightly, about 500 m | **Test next** |
 | **B** | Radar disturbance | Did the ground change between two passes? | Sentinel-1 | **Test now** |
 | **C** | Digging | Are the pit, dumps and stockpiles changing? | Sentinel-2, 10 m | Next |
 | **D** | Wall raises | When was a dam wall raised? | Sentinel-2, 10 m | Next |
@@ -39,6 +40,53 @@ Gate 3 uses the trader in [decision 6](decisions/0006-knowledge-bundle.md), and 
 | **H** | Dam outline | Does the dam's area track tonnes? | Sentinel-2, 20 m | **Dropped.** Forecast error 10.4%, against 9.3% for a simple forecast |
 | **I** | Tailings edge | Does the edge of the tailings show height? | Sentinel-2, 10 m | **Dropped.** Off by 4.1 m on average |
 | **J** | Trained model | Can A to F together forecast output? | Results of the others | Last, and only if one of them passes |
+
+## The order we try things
+
+1. **Simple and quick.** One measurement and one threshold, on known events, in a day. [Dam water](dam-water.md) was the first.
+2. **The next most logical.** Methods chosen to cover what the simple ones missed.
+3. **Inventive.** Anything goes, once we know which gaps are left. It is scored the same way.
+
+| Stage | Idea | Why | Covers |
+|---|---|---|---|
+| 1 | Dam water | Free, and strong at some starts | Starts |
+| 1 | Night lights | Free and nightly. A closed plant and camp may go dark | Stops |
+| 1 | Heat | Free. Suits kilns and smelters more than gold plants | Sites with furnaces |
+| 2 | Radar disturbance | Sees through cloud. Trucks and wet tailings change the surface | Cloudy sites, digging |
+| 2 | Drying of the tailings beach | The beach may dry while the pond stays | Stops with a lasting pond |
+| 2 | Stockpile size | A mill running ahead of the pit shrinks it | Output between start and stop |
+| 3 | Wall shading, tyre tracks, tank colour, a trained model | Untested ideas | Whatever is left |
+
+## Choosing the method to suit the site
+
+No single method works everywhere, and conditions change between images. So the end result should pick from several, by context:
+
+| Context | Prefer | Avoid |
+|---|---|---|
+| Dry dam, dry climate | Dam water | |
+| Pond that never dries, or a wet season | Night lights, beach drying | Dam water |
+| Cloud | Radar | Anything optical |
+| Underground mine with paste fill | Night lights, plant | Dam water |
+
+These are starting guesses from nine mines. Three rules keep the choice honest:
+
+- **Each method is scored alone first.** Only ones that work somewhere can be chosen.
+- **The choice uses only what was known that day,** and is recorded with its reason.
+- **The chooser is scored as one method,** on mines not used to build it. Otherwise it could pick whichever method happened to be right.
+
+## What others have found
+
+From search summaries. The papers still need to be read in full.
+
+| Study | Finding | Use to us |
+|---|---|---|
+| [Thermal infrared and firms](https://resolve.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/nowcasting-firms-operating-activities-from-satellite-data-on-thermal-infrared-radiation/9298EBE11C14AAF091E261E286536DD1) (JFQA) | Satellite heat predicts later stock returns, most for companies that are hard to follow | Closest to our goal |
+| [Cement output from space](https://www.banque-france.fr/system/files/2023-06/wp916.pdf) (Banque de France) | Heat at kilns beat standard forecasts of output | One simple measure can work |
+| [Tailings moisture](https://papers.acg.uwa.edu.au/p/2115_25_McDonald/) (Fortescue, 2021) | Maps beach moisture from satellites | Supports beach drying |
+| [Radar at Talabre](https://meetingorganizer.copernicus.org/EGU25/EGU25-13461.html) (EGU 2025) | Tailings are smooth when wet and rough as they dry | Radar could see drying |
+| [Excavated volume](https://www.dlr.de/en/latest/news/2023/04/new-tandem-x-global-dataset-topographic-changes-on-earth-measured) (DLR) | Radar heights gave about 490 million m³ dug at one mine over several years | Works for volume, but too rarely to lead a quarterly report |
+
+We found no paper that turns free satellite images into a mine's tonnes, or that tests lead time on mine stoppages.
 
 ## What we test first
 
