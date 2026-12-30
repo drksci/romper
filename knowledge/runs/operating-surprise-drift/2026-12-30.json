@@ -21,12 +21,13 @@
   "closed_trades": 2,
   "max_drawdown": -0.2196,
   "open_trades": 1,
-  "return": -0.0463
+  "total_return": -0.0463
  },
  "rule": "operating-surprise-drift",
  "rule_sha256": "656a9cd30955be03d1990b81c94fe5e40e94b6754517637f77680a48300e48ed",
  "signal": "operating-surprise",
  "signals_sha256": "aba047502ebee6e3023e71d1ac54bc6c99b8cb36dd287d74f864705521af2c79",
+ "step": null,
  "trades": [
   {
    "buy": "2026-07-29",
