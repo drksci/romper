@@ -17,3 +17,4 @@
 - Registry of listed companies and sites with dated ownership.
 - Knowledge bundle in Open Knowledge Format, built by a scheduled workflow.
 - Declared trading rules, tested with vectorbt. The first proves the machinery only.
+- Dated plant models, starting with Karlawinda, and a skill for researching new ones.
