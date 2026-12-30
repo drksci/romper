@@ -1,0 +1,134 @@
+{
+ "site": "pilgangoora",
+ "reader": "claude-opus-5-6, by eye in Claude Code",
+ "quarters": [
+  "2023Q1",
+  "2024Q2",
+  "2025Q3",
+  "2026Q3"
+ ],
+ "lidar_seen": false,
+ "features": [
+  {
+   "name": "tsf-west",
+   "label": "tailings",
+   "confidence": 0.95,
+   "state": "filling",
+   "why": "Walled rectangle. Bare ground in 2025Q3, pale fill and a pond by 2026Q3.",
+   "ring": [
+    [114, 221],
+    [176, 221],
+    [176, 297],
+    [114, 297]
+   ]
+  },
+  {
+   "name": "tsf-south",
+   "label": "tailings",
+   "confidence": 0.95,
+   "state": "active",
+   "why": "Half-moon cell, bright fill with a moving pond.",
+   "ring": [
+    [218, 218],
+    [210, 219],
+    [200, 225],
+    [194, 234],
+    [192, 242],
+    [195, 253],
+    [203, 261],
+    [212, 265],
+    [218, 265]
+   ]
+  },
+  {
+   "name": "tsf-north",
+   "label": "tailings",
+   "confidence": 0.95,
+   "state": "drying",
+   "why": "Two walled cells. The pond alternates between them, then is gone in 2026Q3.",
+   "ring": [
+    [222, 132],
+    [235, 129],
+    [248, 136],
+    [270, 155],
+    [272, 168],
+    [264, 180],
+    [255, 183],
+    [240, 175],
+    [215, 155],
+    [210, 145]
+   ]
+  },
+  {
+   "name": "dump-south",
+   "label": "dump",
+   "confidence": 0.75,
+   "state": "active",
+   "why": "Terraced block with haul roads on top.",
+   "ring": [
+    [220, 217],
+    [268, 216],
+    [268, 250],
+    [222, 258]
+   ]
+  },
+  {
+   "name": "pit-south",
+   "label": "pit",
+   "confidence": 0.9,
+   "state": "active",
+   "why": "Deep shadow that grows each year.",
+   "ring": [
+    [272, 240],
+    [294, 236],
+    [294, 258],
+    [282, 264],
+    [268, 258]
+   ]
+  },
+  {
+   "name": "pit-east",
+   "label": "pit",
+   "confidence": 0.85,
+   "state": "active",
+   "why": "Benched walls in deep shadow.",
+   "ring": [
+    [288, 142],
+    [306, 138],
+    [316, 160],
+    [318, 190],
+    [300, 190],
+    [288, 170]
+   ]
+  },
+  {
+   "name": "pit-north",
+   "label": "pit",
+   "confidence": 0.65,
+   "state": "active",
+   "why": "Pale floor inside dark benches from 2025. Could be a dump in 2024.",
+   "ring": [
+    [290, 45],
+    [320, 34],
+    [322, 62],
+    [318, 82],
+    [305, 110],
+    [290, 95],
+    [286, 75]
+   ]
+  },
+  {
+   "name": "plant",
+   "label": "works",
+   "confidence": 0.9,
+   "state": "active",
+   "why": "Small regular buildings and lined ponds.",
+   "ring": [
+    [222, 100],
+    [272, 100],
+    [272, 130],
+    [222, 130]
+   ]
+  }
+ ]
+}
