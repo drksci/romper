@@ -213,3 +213,11 @@ def test_dam_signal_subtracts_control(tmp_path):
     assert list(got.index) == ["2024Q2", "2024Q3", "2025Q2"]  # 2025Q1 follows a gap
     assert got.changed["2024Q2"] == pytest.approx(0, abs=0.02)
     assert got.changed["2025Q2"] == pytest.approx(1, abs=0.05)
+
+
+def test_event_list_is_big_enough_and_split_by_mine():
+    table = truth.events(Path(__file__).parent.parent / "data" / "truth" / "events.csv")
+    assert (table.days_unsure <= 31).sum() >= 15
+    for _, half in table.groupby("split"):
+        assert set(half.event) == {"start", "stop"}
+        assert half.site.nunique() >= 8

@@ -25,8 +25,8 @@ A and B, because both can show a mill starting, stopping or switching dams. Thos
 
 | Data | Used for | Have | Need |
 |---|---|---|---|
-| Dated events: first ore, stoppages, new dams, restarts | The answer to check against | A few, not yet listed | At least 20, over at least 8 mines |
-| Quiet periods at the same mines | Counting false alarms | None marked | At least 1 year per mine |
+| Dated events: first ore, stoppages, new dams, restarts | The answer to check against | [31 events at 21 mines](https://github.com/drksci/romper/blob/main/data/truth/events.csv) | At least 20, over at least 8 mines. **Met**, with the limits below |
+| Quiet periods at the same mines | Counting false alarms | A rule, below | At least 1 year per mine |
 | Tonnes milled each quarter | Second check | 58 quarters, 5 mines | The same for each added mine |
 | Every usable Sentinel-2 image | Method A | Karlawinda since 2021 | The other mines |
 | Every Sentinel-1 pass | Method B | None | All mines |
@@ -34,6 +34,20 @@ A and B, because both can show a mill starting, stopping or switching dams. Thos
 | Undisturbed ground near each dam | Comparison | Drawn for 5 mines | Each added mine |
 
 Events come from company reports, each with the date it happened and the date it was published. An event with an unclear date is recorded with its earliest and latest possible dates.
+
+### The event list
+
+20 starts and 11 stops, in 5 countries. What to know before trusting it:
+
+- **17 are dated to within a month.** Another 10 have an exact date for first product only, and tailings start some time before that. 4 are vaguer.
+- **6 were checked in the original document.** The other 25 rest on search summaries, because most news sites refuse automated visits. Any event that decides a result is checked by hand first.
+- **Some mines will be hard to see.** Cobre Panama and Kamoa-Kakula are cloudy, Finniss makes little wet tailings, and Ngungaju is next to a plant that kept running.
+
+These rules were set before any image of these events was examined:
+
+- **An alert counts as finding an event** from 14 days before its earliest date to 45 days after its latest. Where only first product is dated, the window opens 90 days before it.
+- **A period is quiet** from 180 days after a start, or 90 days after a stop, until 90 days before the next event. Any alert then is a false alarm, unless a document shows a real event we had missed.
+- **Mines take turns** in alphabetical order between setting up the method and scoring it. 10 or 11 mines fall in each half.
 
 ## How often do we need to look?
 
@@ -66,7 +80,7 @@ These limits are fixed now, before any of the results are seen. Detection settin
 
 ## Order of work
 
-1. List the events and quiet periods. **Stop if fewer than 20 events can be dated.**
+1. ~~List the events and quiet periods. **Stop if fewer than 20 events can be dated.**~~ Done.
 2. Collect Sentinel-2, Sentinel-1 and rainfall for those mines.
 3. Run A and B separately at every step.
 4. Keep, change or drop each one, and record the decision.
