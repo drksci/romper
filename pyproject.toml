@@ -3,10 +3,10 @@ name = "romper"
 version = "0.1.0"
 description = "Mine activity and tailings signals from open satellite and lidar data, tested against reported tonnages"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.14"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["numpy>=2", "pandas>=2.2", "rasterio>=1.4", "requests>=2.32", "scipy>=1.14"]
+dependencies = ["numpy>=2", "pandas>=2.2", "rasterio>=1.4,<1.4.4", "requests>=2.32", "scipy>=1.14"]
 
 [project.scripts]
 romper = "romper.cli:main"
