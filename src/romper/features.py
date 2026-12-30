@@ -1,5 +1,6 @@
 """Find ground features each quarter and log the evidence for what they are."""
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +13,7 @@ from rasterio.warp import transform, transform_geom
 from scipy import ndimage
 from scipy.cluster.vq import kmeans2
 
-from romper.activity import PIXEL_KM2, changed, chip_grid, composites, rasterise
+from romper.activity import MIN_REPEATS, PIXEL_KM2, changed, chip_grid, composites, rasterise
 from romper.ledger import Entry, Ledger, outlines
 
 WINDOW = 4  # quarters looked back over
@@ -20,6 +21,7 @@ CLUSTERS = 6
 MIN_KM2 = 0.1
 SAME = 0.5  # overlap needed to be the same feature
 STABLE = 0.85  # overlap above which the outline is not redrawn
+COVERED = 0.5  # share of an old outline inside a new one for it to be replaced
 
 Mask = NDArray[np.bool_]
 Support = dict[str, float]
@@ -35,13 +37,14 @@ def overlap(a: Mask, b: Mask) -> float:
 
 
 def segment(cube: NDArray[np.float32], change: Mask) -> list[Mask]:
-    """Patches of alike, disturbed ground over a window of quarters."""
-    active = change.sum(axis=0) >= 2
+    """Patches of alike ground among all that has been disturbed so far."""
+    active = change.sum(axis=0) >= MIN_REPEATS
     disturbed = ndimage.binary_opening(ndimage.binary_closing(active, iterations=2), iterations=1)
     if disturbed.sum() * PIXEL_KM2 < MIN_KM2:
         return []
-    look = np.nan_to_num(np.median(cube, axis=0))[:, disturbed].T
-    look = np.column_stack([look, change.mean(axis=0)[disturbed] * 0.2])
+    recent = np.nan_to_num(np.median(cube[-WINDOW:], axis=0))
+    smooth_bands = [ndimage.median_filter(band, size=5) for band in recent]
+    look = np.stack(smooth_bands)[:, disturbed].T
     look = (look - look.mean(axis=0)) / (look.std(axis=0) + 1e-6)
     _, group = kmeans2(look, CLUSTERS, minit="++", rng=np.random.default_rng(0))
     painted = np.zeros(disturbed.shape, dtype=np.int16)
@@ -101,6 +104,43 @@ def json_lists(v: Any) -> Any:
     return [json_lists(x) for x in v] if isinstance(v, (list, tuple)) else v
 
 
+def redraw(
+    ledger: Ledger,
+    site: str,
+    patches: list[Mask],
+    quarter: str,
+    mask_of: Callable[[Entry], Mask],
+    bounds: tuple[float, float, float, float],
+    crs: str,
+) -> None:
+    """Log new outlines. A patch keeps an old name if it covers mostly the same ground."""
+    known = quarter_end(quarter)
+    current = outlines(ledger.live(known))
+    count = len({e.feature for e in ledger.entries if e.kind == "outline"})
+    taken: set[str] = set()
+    for patch in patches:
+        scored = [(overlap(patch, mask_of(e)), f) for f, e in current.items() if f not in taken]
+        best, feature = max(scored, default=(0.0, ""))
+        if best < SAME:
+            count += 1
+            feature = f"{site}/{count:03d}"
+        taken.add(feature)
+        if best >= STABLE:
+            continue
+        old = [
+            e.id
+            for f, e in current.items()
+            if f == feature or (patch & mask_of(e)).sum() >= COVERED * mask_of(e).sum()
+        ]
+        value = {
+            "quarter": quarter,
+            "area_km2": round(float(patch.sum() * PIXEL_KM2), 3),
+            "geometry": polygon(patch, bounds, crs),
+            "replaces": old,
+        }
+        ledger.add(Entry("outline", feature, "segment", known, (), {}, value))
+
+
 def update(ledger: Ledger, site: str, folder: Path, heights: pd.DataFrame | None = None) -> None:
     """Log every quarter in turn, using only data available by then."""
     quarters, cube = composites(folder)
@@ -125,23 +165,8 @@ def update(ledger: Ledger, site: str, folder: Path, heights: pd.DataFrame | None
     for i in range(WINDOW, len(quarters)):
         q, known = quarters[i], quarter_end(quarters[i])
         window = slice(i - WINDOW, i)
-        current = outlines(ledger.live(known))
-        taken: set[str] = set()
-        for patch in segment(cube[i - WINDOW + 1 : i + 1], change[window]):
-            scored = [(overlap(patch, mask_of(e)), f) for f, e in current.items() if f not in taken]
-            best, feature = max(scored, default=(0.0, ""))
-            if best < SAME:
-                feature = f"{site}/{sum(e.kind == 'outline' for e in ledger.entries) + 1:03d}"
-            taken.add(feature)
-            if best >= STABLE:
-                continue
-            value = {
-                "quarter": q,
-                "area_km2": round(float(patch.sum() * PIXEL_KM2), 3),
-                "geometry": polygon(patch, bounds, crs),
-                "replaces": current[feature].id if feature in current else None,
-            }
-            ledger.add(Entry("outline", feature, "segment", known, (), {}, value))
+        if (i - WINDOW) % WINDOW == 0:
+            redraw(ledger, site, segment(cube[: i + 1], change[:i]), q, mask_of, bounds, crs)
 
         green_band, red, nir, swir = cube[i]
         with np.errstate(all="ignore"):
@@ -169,9 +194,7 @@ def update(ledger: Ledger, site: str, folder: Path, heights: pd.DataFrame | None
                 inside = (rows >= 0) & (rows < size) & (cols >= 0) & (cols < size)
                 inside[inside] &= m[rows[inside], cols[inside]]
                 start = quarter_end(quarters[i - 1])
-                recent = (
-                    inside & (heights.date > start).to_numpy() & (heights.date <= known).to_numpy()
-                )
+                recent = inside & (dates > start) & (dates <= known)
                 if recent.sum() >= 5:
                     metres = round(float(heights.dh[recent].median()), 1)
                     detail = {"height_m": metres, "points": int(recent.sum()), "quarter": q}

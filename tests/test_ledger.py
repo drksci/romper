@@ -24,7 +24,7 @@ def test_ids_are_stable_and_adding_twice_does_nothing(tmp_path):
 def test_withdrawing_drops_dependents_and_can_be_undone():
     log = Ledger()
     first = log.add(outline(v=1))
-    second = log.add(outline(known="2024-06-30", v=2))
+    second = log.add(outline(known="2024-06-30", v=2, replaces=[first]))
     log.add(evidence(second, support={"pit": 2.0}, known="2024-06-30"))
     assert ledger.outlines(log.live())["s/1"].id == second
     undo = log.withdraw(second, "included a creek", "2024-07-01")
@@ -75,3 +75,15 @@ def test_height_separates_pits_from_dumps():
     assert features.height_support(20)["pit"] < 0
     assert features.height_support(20)["dump"] > 0
     assert features.height_support(3.5) == {}
+
+
+def test_split_is_reversible():
+    log = Ledger()
+    whole = log.add(outline("s/1"))
+    left = log.add(outline("s/2", known="2025-03-31", replaces=[whole]))
+    right = log.add(outline("s/3", known="2025-03-31", replaces=[whole]))
+    assert set(ledger.outlines(log.live())) == {"s/2", "s/3"}
+    assert set(ledger.outlines(log.live("2024-12-31"))) == {"s/1"}
+    log.withdraw(left, "bad split", "2025-04-01")
+    log.withdraw(right, "bad split", "2025-04-01")
+    assert set(ledger.outlines(log.live())) == {"s/1"}

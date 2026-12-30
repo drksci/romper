@@ -83,8 +83,14 @@ class Ledger:
 
 
 def outlines(live: Iterable[Entry]) -> dict[str, Entry]:
-    """Latest standing outline of every feature."""
-    return {e.feature: e for e in live if e.kind == "outline"}
+    """Current outline of every feature.
+
+    An outline lists the ones it replaces, so a redraw, split or merge is on the record.
+    If the newer outline is withdrawn, the ones it replaced come back.
+    """
+    drawn = [e for e in live if e.kind == "outline"]
+    replaced = {old for e in drawn for old in e.value.get("replaces", ())}
+    return {e.feature: e for e in drawn if e.id not in replaced}
 
 
 def beliefs(live: Iterable[Entry]) -> dict[str, dict[str, float]]:
