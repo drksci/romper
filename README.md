@@ -8,7 +8,7 @@ This is early research. It has reported tonnages for five Australian mines, a Se
 
 ## Run it
 
-Needs [uv](https://docs.astral.sh/uv/). Only trading rules need a key, for share prices.
+Needs [uv](https://docs.astral.sh/uv/). A key is needed only for share prices that Yahoo Finance lacks.
 
 ```sh
 uv sync
@@ -22,7 +22,7 @@ uv run romper measure pilgangoora           # add measurements to the site plan
 uv run romper show pilgangoora              # what each feature is believed to be
 uv run romper why pilgangoora/tsf-west      # the evidence for one feature
 uv run romper etl                           # build the knowledge bundle in out/
-uv run romper-trader                        # score methods and test rules, needs EODHD_API_KEY
+uv run romper-trader                        # score methods and test rules, EODHD_API_KEY is the backup for prices
 uv run romper mines                         # refresh mine locations
 ```
 

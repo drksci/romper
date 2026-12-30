@@ -1,6 +1,6 @@
 # Architecture
 
-romper is one repository with three Python packages, run from the command line. It has no server or database. Only the trader needs a key, for share prices.
+romper is one repository with three Python packages, run from the command line. It has no server or database. Only the trader may need a key, for share prices that Yahoo Finance lacks.
 
 | Package | Job | May import |
 |---|---|---|
@@ -30,7 +30,7 @@ data/alerts ────┘                 sites, entities,│         │ pass
                                   signals,        └─> romper-trader ─> knowledge/runs
                                   outcomes        ┌─────────┘
 knowledge/rules (by hand) ────────────────────────┤
-EODHD prices (not stored) ────────────────────────┘
+Share prices (not stored) ────────────────────────┘
 ```
 
 These two workflows are the only writers of generated folders.

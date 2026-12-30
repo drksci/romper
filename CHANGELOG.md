@@ -29,3 +29,4 @@
 - First look at night lights around the same nine events. Three of four stopped mines went dark. The fourth has a lit neighbour.
 - One scorecard, sample and scoring code for every experiment.
 - The plan now starts from whether knowing something would pay. Quarterly tonnes from height is dropped.
+- Share prices from Yahoo Finance first, with EODHD as the backup: about 12 years of history instead of one.

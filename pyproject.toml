@@ -33,7 +33,7 @@ select = ["E", "F", "I", "N", "UP", "B", "C4", "SIM", "RUF", "S", "PT", "PTH", "
 strict = true
 packages = ["romper_core", "romper_survey", "romper_trader"]
 [[tool.mypy.overrides]]
-module = ["rasterio.*", "vectorbt.*"]
+module = ["rasterio.*", "vectorbt.*", "yfinance.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
 
