@@ -22,10 +22,10 @@ def attest(receipt: dict, bundle: Path) -> dict:
     for name, content in checks.items():
         if hashlib.sha256(content).hexdigest() != receipt[name]:
             return {"ok": False, "reason": f"{name} differs from the bundle"}
-    rows = {(r["entity"], r["period"]): r for r in csv.DictReader(signals.decode().splitlines())}
+    table = csv.DictReader(signals.decode().splitlines())
+    rows = {(r["entity"], r["period"], r["known_at"], float(r["value"])) for r in table}
     for t in receipt["trades"]:
-        row = rows.get((t["entity"], t["period"]))
-        if not row or float(row["value"]) != t["value"] or row["known_at"] != t["known_at"]:
+        if (t["entity"], t["period"], t["known_at"], t["value"]) not in rows:
             return {"ok": False, "reason": f"no such signal: {t['entity']} {t['period']}"}
         if t["buy"] <= t["known_at"]:
             return {"ok": False, "reason": f"bought before the news: {t['entity']} {t['period']}"}

@@ -5,8 +5,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-
-from romper import activity
+from romper_survey import activity
 
 quarters, cube = activity.composites(Path("data/s2") / sys.argv[1])
 rgb = np.nan_to_num(cube[-1][[3, 2, 1]].transpose(1, 2, 0)) * 2

@@ -7,6 +7,14 @@ resolution-markers = [
     "sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
+[manifest]
+members = [
+    "romper",
+    "romper-core",
+    "romper-survey",
+    "romper-trader",
+]
+
 [[package]]
 name = "affine"
 version = "3.0.1"
@@ -1447,20 +1455,12 @@ wheels = [
 
 [[package]]
 name = "romper"
-version = "0.1.0"
-source = { editable = "." }
+version = "0.2.0"
+source = { virtual = "." }
 dependencies = [
-    { name = "numpy" },
-    { name = "pandas" },
-    { name = "pyyaml" },
-    { name = "rasterio" },
-    { name = "requests" },
-    { name = "scipy" },
-]
-
-[package.optional-dependencies]
-trade = [
-    { name = "vectorbt", marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
+    { name = "romper-core" },
+    { name = "romper-survey" },
+    { name = "romper-trader" },
 ]
 
 [package.dev-dependencies]
@@ -1482,15 +1482,10 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "numpy", specifier = ">=2" },
-    { name = "pandas", specifier = ">=2.2" },
-    { name = "pyyaml", specifier = ">=6" },
-    { name = "rasterio", specifier = ">=1.4,<1.4.4" },
-    { name = "requests", specifier = ">=2.32" },
-    { name = "scipy", specifier = ">=1.14" },
-    { name = "vectorbt", marker = "(platform_machine != 'x86_64' and extra == 'trade') or (sys_platform != 'darwin' and extra == 'trade')", specifier = ">=1.2,<2" },
+    { name = "romper-core", editable = "packages/core" },
+    { name = "romper-survey", editable = "packages/survey" },
+    { name = "romper-trader", editable = "packages/trader" },
 ]
-provides-extras = ["trade"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -1507,6 +1502,69 @@ docs = [
     { name = "matplotlib", specifier = ">=3.9" },
     { name = "mkdocs", specifier = ">=1.6,<2" },
     { name = "mkdocs-material", specifier = ">=9.5,<10" },
+]
+
+[[package]]
+name = "romper-core"
+version = "0.2.0"
+source = { editable = "packages/core" }
+dependencies = [
+    { name = "pandas" },
+    { name = "pyyaml" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pandas", specifier = ">=2.2" },
+    { name = "pyyaml", specifier = ">=6" },
+]
+
+[[package]]
+name = "romper-survey"
+version = "0.2.0"
+source = { editable = "packages/survey" }
+dependencies = [
+    { name = "numpy" },
+    { name = "pandas" },
+    { name = "pyyaml" },
+    { name = "rasterio" },
+    { name = "requests" },
+    { name = "romper-core" },
+    { name = "scipy" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=2" },
+    { name = "pandas", specifier = ">=2.2" },
+    { name = "pyyaml", specifier = ">=6" },
+    { name = "rasterio", specifier = ">=1.4,<1.4.4" },
+    { name = "requests", specifier = ">=2.32" },
+    { name = "romper-core", editable = "packages/core" },
+    { name = "scipy", specifier = ">=1.14" },
+]
+
+[[package]]
+name = "romper-trader"
+version = "0.2.0"
+source = { editable = "packages/trader" }
+dependencies = [
+    { name = "numpy" },
+    { name = "pandas" },
+    { name = "pyyaml" },
+    { name = "requests" },
+    { name = "romper-core" },
+    { name = "vectorbt", marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy", specifier = ">=2" },
+    { name = "pandas", specifier = ">=2.2" },
+    { name = "pyyaml", specifier = ">=6" },
+    { name = "requests", specifier = ">=2.32" },
+    { name = "romper-core", editable = "packages/core" },
+    { name = "vectorbt", marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'", specifier = ">=1.2,<2" },
 ]
 
 [[package]]

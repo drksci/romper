@@ -1,6 +1,14 @@
 # Architecture
 
-romper is a small Python package run from the command line. It has no server or database. Only the trader needs a key, for share prices.
+romper is one repository with three Python packages, run from the command line. It has no server or database. Only the trader needs a key, for share prices.
+
+| Package | Job | May import |
+|---|---|---|
+| `romper-core` | Names, table layouts and page checks shared by the other two | Nothing here |
+| `romper-survey` | Turns imagery, lidar and reports into the knowledge bundle | `core` |
+| `romper-trader` | Scores methods and tests trading rules on the bundle | `core` |
+
+The trader cannot import the survey, and a test enforces it. It sees only what was published, with the date each figure was known. See [decision 7](decisions/0007-packages-and-trigger.md).
 
 The site plan is the centre of the design. Imagery and lidar feed into it, and it is the only saved state for a site. See [decision 4](decisions/0004-versioned-site-plan.md).
 
@@ -14,37 +22,38 @@ Company reports ─────> data/truth ──> activity (backtests) ─> da
 Pages for people, models and the trader are built from the plans. See [decision 6](decisions/0006-knowledge-bundle.md).
 
 ```text
-registry ────────┐
-data/plans ──────┼─> romper etl ─> knowledge/{entities,sites,signals}
-Company reports ─┘                          │
-knowledge/rules ────────────────────────────┼─> romper trade ─> knowledge/runs
-EODHD prices (not stored) ──────────────────┘
+            Data workflow, weekly                     Trader workflow, when Data succeeds
+registry ───────┐
+data/plans ─────┤
+data/truth ─────┼─> romper etl ─> knowledge/ ─────┬─> gates 1 and 2 ─> knowledge/gates
+data/alerts ────┘                 sites, entities,│         │ passed
+                                  signals,        └─> romper-trader ─> knowledge/runs
+                                  outcomes        ┌─────────┘
+knowledge/rules (by hand) ────────────────────────┤
+EODHD prices (not stored) ────────────────────────┘
 ```
 
-A scheduled workflow runs both commands and is the only writer of generated folders.
+These two workflows are the only writers of generated folders.
 
 The two published backtests use their own fixed outlines and do not read the plans yet.
 
 | Module | Job |
 |---|---|
-| `sites` | Study sites and their boxes |
-| `mines` | Mine locations |
-| `sentinel2` | Scene choice and resumable download |
-| `icesat2` | Lidar heights above a 2011-2015 reference surface |
-| `plan` | The site plan: outlines, evidence, label odds and dates |
-| `readings` | Adds a reader's outlines and labels to a plan |
-| `features` | Measures each outline from imagery and lidar |
-| `registry` | Listed companies, sites and dated ownership |
-| `plant` | Dated plant models and the most ore a site can mill |
+| **core** `contracts` | Folder, table, event and method names |
 | `okf` | Reads, writes and checks knowledge pages |
-| `etl` | Builds the knowledge bundle |
-| `signals` | The one table the trader reads |
-| `trade` | Tests a declared rule and writes a receipt |
-| `eodhd` | Daily prices |
-| `activity` | Quarterly composites, signals and backtest |
-| `truth` | Reported tonnages and the baseline |
-| `error_budget` | Height error to tonnage error |
-| `cli` | Commands |
+| `registry` | Listed companies, sites and dated ownership |
+| **survey** `layout` | Where files are kept |
+| `sites`, `mines` | Study sites and mine locations |
+| `sentinel2`, `icesat2` | Resumable downloads |
+| `plan`, `readings`, `features` | The site plan, and what adds evidence to it |
+| `plant` | Dated plant models and the most ore a site can mill |
+| `activity`, `backtests` | The two published backtests |
+| `truth`, `outcomes` | Reported tonnages, events and surprises |
+| `signals`, `etl` | Builds the knowledge bundle |
+| **trader** `gates` | Gates 1 and 2, with every limit in one place |
+| `trade` | Gate 3: tests a declared rule and writes a receipt |
+| `prices` | Daily prices |
+| `pipeline` | Runs the gates, then the rules they allow |
 
 Reference data, site plans, reported tonnages and results are in git, so published figures can be checked without downloading imagery. Image chips are not; each is written to a temporary file and renamed, so an interrupted download can resume.
 

@@ -4,8 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-
-from romper import activity
+from romper_survey import activity
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 6))
 for ax, site in zip(axes, ("karlawinda", "pilgangoora"), strict=True):

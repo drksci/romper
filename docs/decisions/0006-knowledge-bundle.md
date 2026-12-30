@@ -1,6 +1,6 @@
 # 6. Publish knowledge as an open bundle, written only by scheduled jobs
 
-Status: accepted, 30 December 2026
+Status: accepted, 30 December 2026. Commands and workflows changed by [decision 7](0007-packages-and-trigger.md).
 
 ## Context
 

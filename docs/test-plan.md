@@ -20,6 +20,7 @@ A method that fails a gate does not go on to the next. Starts and stops test gat
 - **Expected output:** company guidance where it exists, otherwise the same as last quarter. Analyst forecasts would be better but are not free.
 - **A surprise** is output at least 10% above or below what was expected.
 - **Pass:** at mines not used for setup, at least 60% of alerts are followed by a surprise in the direction we said, and that is at least 1.5 times the rate with no alert. This needs at least 30 alerts.
+- **First reports only.** A quarter counts only if we hold its first report, published within 31 days of the quarter ending. Of the 53 changes we have, 11 qualify so far, because many figures were copied from later documents.
 - **Already announced?** If the company had published the news before our alert, the alert scores nothing.
 
 Gate 3 uses the trader in [decision 6](decisions/0006-knowledge-bundle.md), and its rule is written before prices are looked at. Until gate 2 is passed, no result is evidence about returns.
@@ -69,7 +70,7 @@ These rules were set before any image of these events was examined:
 
 - **An alert counts as finding an event** from 14 days before its earliest date to 45 days after its latest. Where only first product is dated, the window opens 90 days before it.
 - **A period is quiet** from 180 days after a start, or 90 days after a stop, until 90 days before the next event. Any alert then is a false alarm, unless a document shows a real event we had missed.
-- **Mines take turns** in alphabetical order between setting up the method and scoring it. 10 or 11 mines fall in each half.
+- **Mines already studied are used for setup only:** Karlawinda, Gruyere, Bellevue, Kathleen Valley, and Ngungaju, which is in the Pilgangoora images. The rest take turns in alphabetical order. That gives 13 setup mines and 8 scoring mines. The first version of this list put Karlawinda and Gruyere in the scoring half. It was corrected before any event was tested.
 
 ## How often do we need to look?
 
