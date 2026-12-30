@@ -16,12 +16,12 @@ def closes(symbol: str, start: str) -> pd.Series:
     key = os.environ.get("EODHD_API_KEY")
     if not key:
         raise RuntimeError("EODHD_API_KEY is not set")
-    r = requests.get(
-        f"{URL}/eod/{symbol}",
-        params={"from": start, "fmt": "json", "api_token": key},
-        timeout=30,
-    )
-    if not r.ok:  # not raise_for_status, whose message would contain the key
+    query = {"from": start, "fmt": "json", "api_token": key}
+    try:
+        r = requests.get(f"{URL}/eod/{symbol}", params=query, timeout=30)
+    except requests.RequestException as e:  # its message holds the address, and so the key
+        raise RuntimeError(f"EODHD request for {symbol} failed: {type(e).__name__}") from None
+    if not r.ok:
         raise RuntimeError(f"EODHD returned {r.status_code} for {symbol}")
     rows = r.json()
     dates = pd.DatetimeIndex([x["date"] for x in rows])

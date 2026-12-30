@@ -33,7 +33,8 @@ def parse(text: str) -> tuple[dict[str, Any], str]:
 
 def computation(body: str) -> str:
     """The first fenced block in the Computation section."""
-    found = re.search(r"^#+ Computation\s*$.*?^```\w*\n(.*?)^```", body, re.M | re.S)
+    section = re.search(r"^#+ Computation\s*$(.*?)(?=^# |\Z)", body, re.M | re.S)
+    found = re.search(r"^```\w*\n(.*?)^```", section.group(1), re.M | re.S) if section else None
     if not found:
         raise ValueError("no computation")
     return found.group(1)

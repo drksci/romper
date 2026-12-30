@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import shutil
 from pathlib import Path
 
 import pandas as pd
@@ -77,14 +76,6 @@ def explain(site: plan.Plan, name: str) -> str:
     return "\n".join(lines) or f"no feature called {name}"
 
 
-def prepare(out: Path) -> None:
-    """Copy the hand-written parts in when building somewhere other than the real bundle."""
-    source = Path("knowledge")
-    if out.resolve() != source.resolve():
-        for part in ("rules", "references"):
-            shutil.copytree(source / part, out / part, dirs_exist_ok=True)
-
-
 def report(bundle: Path) -> int:
     problems = okf.check(bundle)
     print("\n".join(problems) or f"{bundle}: {len(list(bundle.rglob('*.md')))} pages, no problems")
@@ -99,7 +90,8 @@ def run_trade(bundle: Path, name: str) -> None:
     receipt = trade.run(bundle, name, pd.DataFrame(series).ffill().dropna())
     folder = bundle / "runs" / name
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "receipt.json").write_text(json.dumps(receipt, indent=1, sort_keys=True) + "\n")
+    text = json.dumps(receipt, indent=1, sort_keys=True) + "\n"
+    (folder / f"{receipt['prices']['to']}.json").write_text(text)
     (folder / "latest.md").write_text(trade.page(receipt))
     etl.reindex(bundle)
     print(json.dumps(receipt["result"]))
@@ -181,8 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "why":
         print(explain(plan.load(a.data, a.feature.split("/")[0]), a.feature))
     elif a.cmd == "etl":
-        prepare(a.out)
-        etl.build(Path("."), a.out, Path("out/state") / a.out.name)
+        etl.build(Path("."), a.out)
         return report(a.out)
     elif a.cmd == "trade":
         run_trade(a.out, a.rule)

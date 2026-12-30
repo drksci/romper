@@ -21,6 +21,7 @@ class Entity:
     name: str
     eodhd: str | None = None
     note: str = ""
+    covered: bool = True  # False if the registry holds only some of its producing sites
 
 
 @dataclass(frozen=True)
@@ -37,7 +38,11 @@ class Operation:
         return self.id.split("/")[1]
 
     def owners(self, date: str) -> dict[str, float]:
-        return {i.entity: i.share for i in self.interests if i.start <= date <= i.end}
+        shares: dict[str, float] = {}
+        for i in self.interests:
+            if i.start <= date <= i.end:
+                shares[i.entity] = shares.get(i.entity, 0.0) + i.share
+        return shares
 
 
 @dataclass(frozen=True)

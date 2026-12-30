@@ -14,3 +14,6 @@
 - Labels read from imagery checked against lidar: 11 of 15 agreed.
 - First look at tailings dam rise from lidar.
 - Karlawinda lidar calibration, method set in advance. It did not pass.
+- Registry of listed companies and sites with dated ownership.
+- Knowledge bundle in Open Knowledge Format, built by a scheduled workflow.
+- Declared trading rules, tested with vectorbt. The first proves the machinery only.

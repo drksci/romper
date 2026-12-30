@@ -7,7 +7,7 @@ status: draft
 runtime: romper-rule/1
 executor:
   resource: /references/skills/run-rule.md
-  receipt: [rule_sha256, signals_sha256, trades, result]
+  receipt: [rule_sha256, signals_sha256, prices_sha256, trades, result]
 attester:
   resource: /references/attesters/rule_receipt.py
 generated: { by: claude-opus-5-6 }
@@ -42,14 +42,15 @@ position:
 costs:
   fees: 0.001            # each way
   slippage: 0.001        # each way
-benchmark: equal-weight-buy-and-hold
+min_closed_trades: 30    # fewer than this and the result means nothing
 ```
 
 # Known weaknesses
 
 - Research suggests the drift has faded for larger companies.[^fading]
 - The surprise is measured against last quarter, not against what the market expected.
-- Results are only worth reading once there are at least 30 closed trades.
+- It uses no satellite data yet, so it tests the machinery and not the idea behind this project.
+- The 5% threshold was picked with the signal table in view, though not the prices.
 
 [^pead]: 50 Years in PEAD (Post Earnings Announcement Drift) Research
 [^fading]: Is post-earnings-announcement drift a thing again?

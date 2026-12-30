@@ -9,8 +9,6 @@ import yaml
 
 from romper import okf
 
-MIN_TRADES = 30
-
 
 def load_rule(bundle: Path, name: str) -> tuple[dict[str, Any], str]:
     _, body = okf.parse((bundle / "rules" / f"{name}.md").read_text())
@@ -23,7 +21,8 @@ def plan_trades(rule: dict[str, Any], signals: pd.DataFrame, close: pd.DataFrame
     """Entry and exit sessions for every signal that meets the rule.
 
     Entry is counted from the first session after publication, never the same day. A signal
-    from before the price history starts is skipped, as is one for a company already held.
+    from before the price history starts is skipped, as is one for a company already held or
+    one that arrives when all the cash is in use.
     """
     entry, hold = rule["entry"], int(rule["exit"]["after_sessions"])
     known = pd.to_datetime(signals.known_at)
@@ -36,12 +35,15 @@ def plan_trades(rule: dict[str, Any], signals: pd.DataFrame, close: pd.DataFrame
         & signals.entity.isin(close.columns)
         & (known >= close.index[0])
     ]
+    slots = int(1 / float(rule["position"]["weight"]) + 1e-9)
     trades: list[dict[str, Any]] = []
     busy: dict[str, int] = {}
     for s in chosen.sort_values(["known_at", "entity"]).itertuples():
         first_after = int(close.index.searchsorted(pd.Timestamp(s.known_at), side="right"))
         buy = first_after + int(entry["delay_sessions"]) - 1
         if buy >= len(close) or buy <= busy.get(s.entity, -1):
+            continue
+        if sum(until >= buy for until in busy.values()) >= slots:
             continue
         sell = buy + hold
         busy[s.entity] = sell
@@ -67,7 +69,7 @@ def simulate(rule: dict[str, Any], trades: pd.DataFrame, close: pd.DataFrame) ->
     exits = entries.copy()
     for t in trades.itertuples():
         entries.loc[t.buy, t.entity] = True
-        if t.sell:
+        if isinstance(t.sell, str):  # a missing exit is NaN here, which counts as true
             exits.loc[t.sell, t.entity] = True
     cash = 100_000.0
     costs = {k: float(v) for k, v in rule["costs"].items()}
@@ -76,13 +78,13 @@ def simulate(rule: dict[str, Any], trades: pd.DataFrame, close: pd.DataFrame) ->
         close,
         entries,
         exits,
-        size=cash * float(rule["position"]["weight"]),
+        size=cash * float(rule["position"]["weight"]) / (1 + sum(costs.values())),
         size_type="value",
         **shared,
     )
     held = pd.DataFrame(False, index=close.index, columns=close.columns)
     held.iloc[0] = True
-    size = cash / close.shape[1] / (1 + costs["fees"] + costs["slippage"])
+    size = cash / close.shape[1] / (1 + sum(costs.values()))
     market = vbt.Portfolio.from_signals(
         close, held, ~held & False, size=size, size_type="value", **shared
     )
@@ -109,6 +111,8 @@ def run(bundle: Path, name: str, close: pd.DataFrame) -> dict[str, Any]:
         "signal": rule["signal"],
         "rule_sha256": sha256(text.encode()),
         "signals_sha256": sha256(table.read_bytes()),
+        "min_closed_trades": rule["min_closed_trades"],
+        "prices_sha256": sha256(close.round(6).to_csv().encode()),
         "engine": f"vectorbt/{_version()}",
         "companies": sorted(close.columns),
         "prices": {"source": "EODHD", "from": str(close.index[0].date())}
@@ -126,17 +130,18 @@ def _version() -> str:
 
 def page(receipt: dict[str, Any]) -> str:
     r, p = receipt["result"], receipt["prices"]
-    enough = r["closed_trades"] >= MIN_TRADES
+    needed = receipt["min_closed_trades"]
+    enough = r["closed_trades"] >= needed
     verdict = (
         f"{r['closed_trades']} closed trades."
         if enough
-        else f"**Too few trades to judge.** {r['closed_trades']} closed, {MIN_TRADES} needed."
+        else f"**Too few trades to judge.** {r['closed_trades']} closed, {needed} needed."
     )
     meta = {
         "type": "Rule Run",
         "title": f"Latest run of {receipt['rule']}",
         "description": f"{r['closed_trades']} closed trades. Not financial advice.",
-        "resource": "receipt.json",
+        "resource": f"{p['to']}.json",
         "status": "stable" if enough else "draft",
         "generated": {"by": receipt["engine"]},
     }

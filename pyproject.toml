@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.14"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["cocoindex>=1.4,<2", "numpy>=2", "pandas>=2.2", "pyyaml>=6", "rasterio>=1.4,<1.4.4", "requests>=2.32", "scipy>=1.14"]
+dependencies = ["numpy>=2", "pandas>=2.2", "pyyaml>=6", "rasterio>=1.4,<1.4.4", "requests>=2.32", "scipy>=1.14"]
 
 [project.optional-dependencies]
 # numba no longer supports Intel Macs, so the trader runs on Linux or Apple silicon.

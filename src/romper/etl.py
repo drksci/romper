@@ -1,13 +1,19 @@
-"""Build the knowledge bundle. CocoIndex skips unchanged work and removes stale files."""
+"""Build the knowledge bundle from the registry, reports and site plans.
 
-import os
+The generated folders are replaced whole on every build, so nothing stale can survive and
+no saved state is needed.
+"""
+
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
 from romper import okf, plan, registry, signals, truth
 from romper.registry import Entity, Operation
 
-REPO = "https://github.com/drksci/romper/blob/main"
+REPO = "https://github.com/drksci/romper/blob"
+GENERATED = ("sites", "entities", "signals")
 MAKER = {"by": "romper/etl-1"}
 ASSUMPTIONS = (
     "Weights given to each kind of evidence are judgements, not calibrated.",
@@ -15,7 +21,14 @@ ASSUMPTIONS = (
 )
 
 
-def feature_page(site: Operation, shape: plan.Shape) -> str:
+def last_commit(repo: Path, file: str) -> str:
+    """Commit that last changed a file, so links keep pointing at what was described."""
+    command = ["git", "-C", str(repo), "log", "-1", "--format=%H", "--", file]
+    done = subprocess.run(command, capture_output=True, text=True, check=True)  # noqa: S603
+    return done.stdout.strip() or "main"
+
+
+def feature_page(site: Operation, shape: plan.Shape, commit: str) -> str:
     """What one feature is believed to be, with the evidence and reasoning behind it."""
     odds = shape.odds()
     label = max(odds, key=lambda k: odds[k])
@@ -26,7 +39,7 @@ def feature_page(site: Operation, shape: plan.Shape) -> str:
         "type": "Site Feature",
         "title": f"{site.name}: {shape.name.split('/')[1]}",
         "description": f"Believed to be {label} ({odds[label]:.0%}), {shape.area_km2} km2.",
-        "resource": f"{REPO}/data/plans/{site.key}.geojson",
+        "resource": f"{REPO}/{commit}/data/plans/{site.key}.geojson",
         "tags": [label, site.commodity],
         "status": "draft",
         "generated": MAKER,
@@ -133,56 +146,51 @@ whose publication date is not confirmed are left out."""
     return okf.write(meta, body)
 
 
-def build(repo: Path, out: Path, state: Path) -> None:
-    os.environ.setdefault("COCOINDEX_DISABLE_USAGE_TRACKING", "1")
-    import cocoindex as coco
-    from cocoindex.connectors import localfs
-
+def pages(repo: Path) -> dict[str, str]:
     reg = registry.load(repo / "registry")
     reported = truth.load(repo / "data" / "truth" / "quarterly.csv")
-    state.mkdir(parents=True, exist_ok=True)
-    pages: dict[str, dict[str, str]] = {}
-
-    @coco.fn(memo=True)
-    def publish(name: str, files: dict[str, str]) -> None:
-        for path, text in files.items():
-            localfs.declare_file(out / path, text, create_parent_dirs=True)
-
-    @coco.fn
-    async def run() -> None:
-        for name, files in pages.items():
-            await coco.mount(coco.component_subpath(name), publish, name, files)
-
+    out: dict[str, str] = {}
     for s in reg.sites.values():
-        shapes = plan.load(repo / "data", s.key).current().values()
-        names = [x.name.split("/")[1] for x in shapes]
+        shapes = list(plan.load(repo / "data", s.key).current().values())
+        commit = last_commit(repo, f"data/plans/{s.key}.geojson") if shapes else ""
         mine = reported[reported.site == s.key].sort_values("quarter")
         rows = [
             {"quarter": r["quarter"], "kt": float(r["ore_milled_kt"]), "source": r["source"]}
             for r in mine.to_dict("records")
         ]
-        files = {f"sites/{s.id}.md": site_page(s, rows, names)}
+        out[f"sites/{s.id}.md"] = site_page(s, rows, [x.name.split("/")[1] for x in shapes])
         for x in shapes:
-            files[f"sites/{s.id}/features/{x.name.split('/')[1]}.md"] = feature_page(s, x)
-        pages[s.id] = files
+            name = x.name.split("/")[1]
+            out[f"sites/{s.id}/features/{name}.md"] = feature_page(s, x, commit)
     for e in reg.entities.values():
         held = [
-            (s.id, f"{i.share:.0%}", f"{i.start} to {i.end}".replace("0000 ", "start "))
+            (
+                s.id,
+                f"{i.share:.0%}",
+                f"{i.start.replace('0000', 'start')} to {i.end.replace('9999', 'now')}",
+            )
             for s in reg.sites.values()
             for i in s.interests
             if i.entity == e.id
         ]
-        held = [(a, b, c.replace("9999", "now")) for a, b, c in held]
-        pages[e.id] = {f"entities/{e.id}.md": entity_page(e, held)}
+        out[f"entities/{e.id}.md"] = entity_page(e, held)
     table = signals.operating_surprise(reported, reg)
-    pages["signals"] = {
-        "signals/operating-surprise.csv": table.to_csv(index=False),
-        "signals/operating-surprise.md": signal_page(len(table)),
-    }
-    settings = coco.Settings.from_env(db_path=state / "cocoindex.db")
-    env = coco.Environment(settings, name="romper")
-    coco.App(coco.AppConfig(name="knowledge", environment=env), run).update_blocking()
-    env.close()
+    out["signals/operating-surprise.csv"] = table.to_csv(index=False)
+    out["signals/operating-surprise.md"] = signal_page(len(table))
+    return out
+
+
+def build(repo: Path, out: Path) -> None:
+    files = pages(repo)  # everything is made before anything is removed
+    source = repo / "knowledge"
+    if out.resolve() != source.resolve():
+        shutil.rmtree(out, ignore_errors=True)
+        shutil.copytree(source, out)
+    for name in GENERATED:
+        shutil.rmtree(out / name, ignore_errors=True)
+    for path, text in files.items():
+        (out / path).parent.mkdir(parents=True, exist_ok=True)
+        (out / path).write_text(text)
     reindex(out)
 
 
@@ -197,5 +205,6 @@ def reindex(out: Path) -> None:
                 "description": "Listed companies, the sites they operate, what satellites show "
                 "there, and trading rules tested on it. Not financial advice.",
             }
-            text = okf.write(meta, text)
+            old = okf.parse((d / "index.md").read_text())[0] if (d / "index.md").exists() else {}
+            text = okf.write({**meta, **old}, text)
         (d / "index.md").write_text(text)

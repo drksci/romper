@@ -24,37 +24,39 @@ def published(url: str) -> str | None:
 def operating_surprise(reported: pd.DataFrame, registry: Registry) -> pd.DataFrame:
     """Change in ore milled from the quarter before, on each owner's share.
 
-    The date is that of the document the figure was copied from. Some were copied from a
-    later report, so the date can be late but never early.
+    The later share is used for both quarters, so buying a stake is not read as output.
+    The date is the later of the two documents, which can be late but never early.
     """
     rows = []
     for site in registry.sites.values():
         q = reported[reported.site == site.key].sort_values("quarter")
         quarters: list[dict[str, Any]] = q.to_dict("records")  # type: ignore[assignment]
         for prev, now in pairwise(quarters):
-            step = pd.Period(now["quarter"], freq="Q") - pd.Period(prev["quarter"], freq="Q")
-            if step.n != 1:
+            period = pd.Period(now["quarter"], freq="Q")
+            dates = [published(x["source"]) for x in (prev, now)]
+            if str(period - 1) != prev["quarter"] or None in dates:
                 continue
-            ends = [str(pd.Period(x["quarter"], freq="Q").end_time.date()) for x in (prev, now)]
-            before, after = site.owners(ends[0]), site.owners(ends[1])
-            for entity in before.keys() & after.keys():
-                rows.append(
-                    {
-                        "known_at": published(now["source"]),
-                        "entity": entity,
-                        "period": now["quarter"],
-                        "prev": before[entity] * prev["ore_milled_kt"],
-                        "now": after[entity] * now["ore_milled_kt"],
-                        "source": now["source"],
-                    }
-                )
-    table = pd.DataFrame(rows).dropna(subset=["known_at"])
-    out = table.groupby(["entity", "period"], as_index=False).agg(
+            for entity, share in site.owners(str(period.end_time.date())).items():
+                if registry.entities[entity].covered:
+                    rows.append(
+                        {
+                            "known_at": max(d for d in dates if d),
+                            "entity": entity,
+                            "period": now["quarter"],
+                            "prev": share * prev["ore_milled_kt"],
+                            "now": share * now["ore_milled_kt"],
+                            "source": now["source"],
+                        }
+                    )
+    if not rows:
+        return pd.DataFrame(columns=COLUMNS)
+    out = pd.DataFrame(rows).groupby(["entity", "period"], as_index=False)
+    table = out.agg(
         known_at=("known_at", "max"),
         prev=("prev", "sum"),
         now=("now", "sum"),
-        source=("source", "first"),
+        source=("source", " ".join),
     )
-    out["value"] = (out.now / out.prev - 1).round(4)
-    out["signal"], out["method"] = "operating-surprise", "reported/quarter-on-quarter"
-    return out[COLUMNS].sort_values(["known_at", "entity", "period"], ignore_index=True)
+    table["value"] = (table.now / table.prev - 1).round(4)
+    table["signal"], table["method"] = "operating-surprise", "reported/quarter-on-quarter"
+    return table[COLUMNS].sort_values(["known_at", "entity", "period"], ignore_index=True)

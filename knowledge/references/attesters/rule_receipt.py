@@ -4,6 +4,7 @@ Usage: python rule_receipt.py RECEIPT.json BUNDLE. Uses only the standard librar
 It does not check prices, which are licensed and not stored.
 """
 
+import csv
 import hashlib
 import json
 import re
@@ -21,6 +22,13 @@ def attest(receipt: dict, bundle: Path) -> dict:
     for name, content in checks.items():
         if hashlib.sha256(content).hexdigest() != receipt[name]:
             return {"ok": False, "reason": f"{name} differs from the bundle"}
+    rows = {(r["entity"], r["period"]): r for r in csv.DictReader(signals.decode().splitlines())}
+    for t in receipt["trades"]:
+        row = rows.get((t["entity"], t["period"]))
+        if not row or float(row["value"]) != t["value"] or row["known_at"] != t["known_at"]:
+            return {"ok": False, "reason": f"no such signal: {t['entity']} {t['period']}"}
+        if t["buy"] <= t["known_at"]:
+            return {"ok": False, "reason": f"bought before the news: {t['entity']} {t['period']}"}
     return {"ok": True}
 
 
