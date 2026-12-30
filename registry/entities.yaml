@@ -1,0 +1,8 @@
+# Companies whose shares trade. Id is <exchange MIC>/<ticker>, in lower case.
+- {id: xasx/cmm, name: Capricorn Metals, eodhd: CMM.AU}
+- {id: xasx/pls, name: PLS Group, eodhd: PLS.AU}
+- {id: xasx/bgl, name: Bellevue Gold, eodhd: BGL.AU}
+- {id: xasx/ltr, name: Liontown, eodhd: LTR.AU}
+- {id: xasx/cxo, name: Core Lithium, eodhd: CXO.AU}
+- {id: xasx/gor, name: Gold Road Resources, note: "Acquired by Gold Fields in 2025."}
+- {id: xjse/gfi, name: Gold Fields, eodhd: GFI.JSE}

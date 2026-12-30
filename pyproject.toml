@@ -1,18 +1,22 @@
 [project]
 name = "romper"
 version = "0.1.0"
-description = "Mine activity and tailings signals from open satellite and lidar data, tested against reported tonnages"
+description = "Satellite, lidar and reported data on the sites that listed companies operate, tested as trading signals"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = ["numpy>=2", "pandas>=2.2", "rasterio>=1.4,<1.4.4", "requests>=2.32", "scipy>=1.14"]
+dependencies = ["cocoindex>=1.4,<2", "numpy>=2", "pandas>=2.2", "pyyaml>=6", "rasterio>=1.4,<1.4.4", "requests>=2.32", "scipy>=1.14"]
+
+[project.optional-dependencies]
+# numba no longer supports Intel Macs, so the trader runs on Linux or Apple silicon.
+trade = ["vectorbt>=1.2,<2; sys_platform != 'darwin' or platform_machine != 'x86_64'"]
 
 [project.scripts]
 romper = "romper.cli:main"
 
 [dependency-groups]
-dev = ["mypy>=1.13", "pytest>=8", "pytest-cov>=6", "ruff>=0.8", "types-requests", "pandas-stubs", "scipy-stubs"]
+dev = ["mypy>=1.13", "pytest>=8", "pytest-cov>=6", "ruff>=0.8", "types-pyyaml", "types-requests", "pandas-stubs", "scipy-stubs"]
 docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.5,<10", "matplotlib>=3.9"]
 
 [build-system]
@@ -34,7 +38,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "S", "PT"]
 strict = true
 packages = ["romper"]
 [[tool.mypy.overrides]]
-module = ["rasterio.*"]
+module = ["rasterio.*", "vectorbt.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

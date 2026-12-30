@@ -1,0 +1,33 @@
+# Operating sites. Id is <ISO country>/<site>. Ownership is a dated list, so joint
+# ventures and sales are handled the same way. "to" is the last day held.
+- id: au/karlawinda
+  name: Karlawinda
+  commodity: gold
+  interests: [{entity: xasx/cmm, share: 1.0}]
+- id: au/pilgangoora
+  name: Pilgangoora
+  commodity: lithium
+  interests: [{entity: xasx/pls, share: 1.0}]
+- id: au/bellevue
+  name: Bellevue
+  commodity: gold
+  interests: [{entity: xasx/bgl, share: 1.0}]
+- id: au/kathleen_valley
+  name: Kathleen Valley
+  commodity: lithium
+  interests: [{entity: xasx/ltr, share: 1.0}]
+- id: au/finniss
+  name: Finniss
+  commodity: lithium
+  interests: [{entity: xasx/cxo, share: 1.0}]
+- id: au/gruyere
+  name: Gruyere
+  commodity: gold
+  note: >-
+    Joint venture until Gold Fields bought Gold Road. The changeover uses the day the deal
+    was reported complete, 26 September 2025. The formal implementation date is unconfirmed.
+  source: https://www.miningweekly.com/article/gold-fields-clears-final-hurdles-in-33b-gold-road-takeover-2025-09-26
+  interests:
+    - {entity: xasx/gor, share: 0.5, to: "2025-09-25"}
+    - {entity: xjse/gfi, share: 0.5, to: "2025-09-25"}
+    - {entity: xjse/gfi, share: 1.0, from: "2025-09-26"}

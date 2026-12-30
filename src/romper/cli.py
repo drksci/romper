@@ -2,11 +2,26 @@
 
 import argparse
 import json
+import shutil
 from pathlib import Path
 
 import pandas as pd
 
-from romper import activity, features, icesat2, mines, plan, readings, sentinel2, truth
+from romper import (
+    activity,
+    eodhd,
+    etl,
+    features,
+    icesat2,
+    mines,
+    okf,
+    plan,
+    readings,
+    registry,
+    sentinel2,
+    trade,
+    truth,
+)
 from romper.sites import SITES
 
 FIRST_TEST_SITES = ("karlawinda", "pilgangoora")
@@ -62,6 +77,34 @@ def explain(site: plan.Plan, name: str) -> str:
     return "\n".join(lines) or f"no feature called {name}"
 
 
+def prepare(out: Path) -> None:
+    """Copy the hand-written parts in when building somewhere other than the real bundle."""
+    source = Path("knowledge")
+    if out.resolve() != source.resolve():
+        for part in ("rules", "references"):
+            shutil.copytree(source / part, out / part, dirs_exist_ok=True)
+
+
+def report(bundle: Path) -> int:
+    problems = okf.check(bundle)
+    print("\n".join(problems) or f"{bundle}: {len(list(bundle.rglob('*.md')))} pages, no problems")
+    return int(bool(problems))
+
+
+def run_trade(bundle: Path, name: str) -> None:
+    entities = registry.load(Path("registry")).entities.values()
+    exchanges = trade.load_rule(bundle, name)[0]["exchanges"]
+    listed = [e for e in entities if e.eodhd and e.id.split("/")[0] in exchanges]
+    series = {e.id: eodhd.closes(str(e.eodhd), "2015-01-01") for e in listed}
+    receipt = trade.run(bundle, name, pd.DataFrame(series).ffill().dropna())
+    folder = bundle / "runs" / name
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "receipt.json").write_text(json.dumps(receipt, indent=1, sort_keys=True) + "\n")
+    (folder / "latest.md").write_text(trade.page(receipt))
+    etl.reindex(bundle)
+    print(json.dumps(receipt["result"]))
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="romper")
     p.add_argument("--data", type=Path, default=Path("data"))
@@ -80,6 +123,16 @@ def main(argv: list[str] | None = None) -> int:
     show.add_argument("--as-of", default="9999", help="use only data available by this date")
     why = sub.add_parser("why", help="explain one feature, e.g. karlawinda/tsf")
     why.add_argument("feature")
+    for name, text in (
+        ("etl", "rebuild the knowledge bundle from the registry, reports and site plans"),
+        ("trade", "test a trading rule and write its receipt"),
+    ):
+        job = sub.add_parser(name, help=text)
+        job.add_argument("--out", type=Path, default=Path("out/knowledge"))
+        if name == "trade":
+            job.add_argument("rule")
+    check = sub.add_parser("check", help="check a knowledge bundle")
+    check.add_argument("bundle", type=Path)
     s2 = sub.add_parser("sentinel2", help="download clear scenes for one site")
     s2.add_argument("site", choices=SITES)
     s2.add_argument("--start", default="2022-10-01")
@@ -127,6 +180,15 @@ def main(argv: list[str] | None = None) -> int:
         print(summary(plan.load(a.data, a.site), a.as_of))
     elif a.cmd == "why":
         print(explain(plan.load(a.data, a.feature.split("/")[0]), a.feature))
+    elif a.cmd == "etl":
+        prepare(a.out)
+        etl.build(Path("."), a.out, Path("out/state") / a.out.name)
+        return report(a.out)
+    elif a.cmd == "trade":
+        run_trade(a.out, a.rule)
+        return report(a.out)
+    elif a.cmd == "check":
+        return report(a.bundle)
     elif a.cmd == "sentinel2":
         out = a.data / "s2" / a.site
         saved, failed = sentinel2.fetch(SITES[a.site], a.start, a.end, out)
