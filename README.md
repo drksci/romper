@@ -1,6 +1,6 @@
 # romper
 
-Can open satellite and lidar data show how much ore an Australian mine processed, before the company reports it?
+Can open satellite and lidar data show what a listed company's sites are doing, before the company reports it?
 
 This is early research. It has reported tonnages for five Australian mines, a Sentinel-2 pipeline, an ICESat-2 lidar reader and a baseline to test against. Two backtests have found no usable signal so far. It does not forecast share prices, and nothing here is financial advice.
 
@@ -21,6 +21,8 @@ uv run romper icesat2 pilgangoora           # download lidar passes, about 10 mi
 uv run romper measure pilgangoora           # add measurements to the site plan
 uv run romper show pilgangoora              # what each feature is believed to be
 uv run romper why pilgangoora/tsf-west      # the evidence for one feature
+uv run romper etl                           # build the knowledge bundle in out/
+uv run romper trade operating-surprise-drift  # test a rule, needs EODHD_API_KEY
 uv run romper mines                         # refresh mine locations
 ```
 
@@ -32,6 +34,8 @@ uv run romper mines                         # refresh mine locations
 | `tests` | Offline tests, including checks on published figures |
 | `data/reference` | Mine locations from Geoscience Australia |
 | `data/truth` | Reported quarterly tonnages, each with its source |
+| `registry` | Listed companies, their sites and dated ownership |
+| `knowledge` | Open Knowledge Format bundle. Only `rules` and `references` are edited by hand |
 | `data/plans` | One versioned GeoJSON survey plan per site |
 | `data/results` | Backtest output |
 | `scripts` | Figure generation |

@@ -1,0 +1,35 @@
+name: Data
+# The only writer of generated data. Each step is one romper command.
+on:
+  schedule:
+    - cron: "17 20 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: data
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # links point at the commit that last changed each plan
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked --extra trade
+      - run: uv run --no-sync romper etl --out knowledge
+      - run: uv run --no-sync romper trade operating-surprise-drift --out knowledge
+        env:
+          EODHD_API_KEY: ${{ secrets.EODHD_API_KEY }}
+      - run: |
+          git add knowledge
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update knowledge"
+          git push
