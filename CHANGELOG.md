@@ -27,3 +27,5 @@
 - Mines that had already been studied are no longer in the scoring half of the test.
 - First look at water on tailings dams around nine known events. It showed three of five starts and one of four stops, all after the news.
 - First look at night lights around the same nine events. Three of four stopped mines went dark. The fourth has a lit neighbour.
+- One scorecard, sample and scoring code for every experiment.
+- The plan now starts from whether knowing something would pay. Quarterly tonnes from height is dropped.

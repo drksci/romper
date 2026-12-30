@@ -1,0 +1,36 @@
+# Scorecard
+
+Every experiment gets one row here, whether it worked or not. The question is always the same: **does this tell us something that moves the share price, before the next report?**
+
+| # | Experiment | Rule set first? | Sample | Result | Before the news? | Decision |
+|---|---|---|---|---|---|---|
+| 1 | Whole-mine change against tonnes | Yes | 2 mines, 21 quarters | No reliable link | – | Dropped |
+| 2 | Dam outline against tonnes | Yes | 5 mines | 10.4% error, against 9.3% for "same as last quarter" | – | Dropped |
+| 3 | Lidar height of one dam | Yes | 1 mine | Failed its rule | No | Dropped. Too coarse for a quarter |
+| 4 | [Dam water](dam-water.md) | No | 9 events, 9 mines | 4 of 9 found. 0.15 false alarms a year | No, 15 days after | Keep for starts only |
+| 5 | [Night lights](night-lights.md) | Yes | 9 events, 9 mines | 6 of 9 found | Stops no. Building work yes | Keep for starts |
+| 6 | Rain alone, the control for 4 | Yes | 16 events, 10 mines | 7 of 16 found. 1.77 false alarms a year | – | The bar to beat |
+| 7 | Colour: tailings or earthworks? | Yes | 5 mines | 60% at unseen mines, needed 75%. Chance is 50% | – | Failed. Up to 95% when trained on the same mine |
+| 8 | Perfect knowledge of tonnes | Yes | 4 trades | 1 of 4 won | – | **Too few to judge.** Widen before measuring more tonnes |
+
+Rows 4 and 6 use the shared scoring code. Row 5 still uses its own first rule, and will be replaced when nine years of lights have been read.
+
+## How often dam water needs an image
+
+| Gap between images | Found, of 9 | False alarms a year | Typical delay |
+|---|---|---|---|
+| Every usable image | 4 | 0.15 | 16 days |
+| 7 days | 4 | 0.15 | 33 days |
+| 14 days | 3 | 0.15 | 37 days |
+| 30 days or more | 0 | 0.08 or more | – |
+
+More frequent images help. The delay comes mostly from waiting for three images in a row.
+
+## Rules for every experiment
+
+- **Same sample.** Ten Australian setup mines, January 2018 to November 2026, in `data/truth/panel.csv`. The eight scoring mines stay unseen.
+- **Same scoring.** Found, false alarms a year, delay and lead, from the gates in the trader. Each is compared with rain, or with the simplest forecast.
+- **Rule first.** The rule and pass mark are committed before the data is read. If not, the row says so.
+- **One day each,** and at most two settings to adjust.
+- **Stuck?** After three tries in a row with no real improvement, change the question. Do not adjust the threshold again.
+- **No route to a trade?** Stop, even if the science works.
