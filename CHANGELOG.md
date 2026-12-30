@@ -9,3 +9,5 @@
 - rasterio held at 1.4.3, the last release with macOS 13 builds; Python 3.12 and 3.13 supported.
 - Reported tonnages extended to five mines and 58 quarters.
 - Dam outline test with a control area, rules set in advance. It did not pass.
+- One versioned GeoJSON survey plan per site, with the evidence and label odds for each feature.
+- Every ICESat-2 pass over a site, as height above the Copernicus surface.

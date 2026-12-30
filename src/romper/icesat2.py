@@ -1,5 +1,8 @@
 """ICESat-2 ATL06 land heights from OpenAltimetry, which needs no login."""
 
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -11,6 +14,7 @@ from scipy.ndimage import map_coordinates
 from romper.sites import Site
 
 URL = "https://openaltimetry.earthdatacloud.nasa.gov/data/api/icesat2"
+CMR = "https://cmr.earthdata.nasa.gov/search/granules.json"
 DEM = "https://copernicus-dem-30m.s3.amazonaws.com/{0}/{0}.tif"
 COLUMNS = ["date", "track", "beam", "lon", "lat", "height_m"]
 
@@ -75,3 +79,49 @@ def above_reference(points: pd.DataFrame) -> pd.DataFrame:
     out = points.assign(dh=points.height_m - ground)
     out["dh"] -= out.groupby(["date", "track"]).dh.transform("median")
     return out
+
+
+def pass_dates(site: Site) -> list[str]:
+    w, s, e, n = site.bbox(0.045)
+    query: dict[str, str | int] = {
+        "short_name": "ATL06",
+        "version": "007",
+        "bounding_box": f"{w},{s},{e},{n}",
+        "page_size": 300,
+    }
+    r = requests.get(CMR, params=query, timeout=60)
+    r.raise_for_status()
+    return sorted({g["time_start"][:10] for g in r.json()["feed"]["entry"]})
+
+
+def fetch(site: Site, name: str, out: Path) -> tuple[int, int]:
+    """Save every pass over a site, then one file of heights above the reference surface.
+
+    Each date is saved as it arrives, so an interrupted download can resume. The service
+    is slow, so allow about ten minutes for a new site. Returns points saved and failed dates.
+    """
+    folder = out / name
+    folder.mkdir(parents=True, exist_ok=True)
+
+    def one(date: str) -> bool:
+        file = folder / f"{date}.csv"
+        for attempt in range(3):
+            if file.exists():
+                return True
+            try:
+                tmp = file.with_suffix(".tmp")
+                heights(site, date).to_csv(tmp, index=False)
+                tmp.rename(file)
+            except requests.RequestException:
+                time.sleep(2 + 3 * attempt)
+        return file.exists()
+
+    with ThreadPoolExecutor(3) as pool:
+        failed = list(pool.map(one, pass_dates(site))).count(False)
+    passes = [pd.read_csv(f) for f in sorted(folder.glob("20*.csv"))]
+    passes = [p for p in passes if len(p)]
+    if not passes:
+        return 0, failed
+    points = above_reference(pd.concat(passes, ignore_index=True))
+    points.to_csv(out / f"{name}.csv", index=False)
+    return len(points), failed

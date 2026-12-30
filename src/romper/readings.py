@@ -50,10 +50,10 @@ def add(plan: Plan, reading: dict[str, Any], folder: Path) -> None:
         pairs = zip(xs, ys, xs[1:] + xs[:1], ys[1:] + ys[:1], strict=True)
         pixels = abs(sum(x0 * y1 - x1 * y0 for x0, y0, x1, y1 in pairs)) / 2
         pixel_km2 = grid.a * -grid.e / 1e6
-        shape = plan.draw(Shape(name, known, geometry, round(pixels * pixel_km2, 3)))
+        added = plan.draw(Shape(name, known, geometry, round(pixels * pixel_km2, 3)))
         seen = {k: f[k] for k in ("state", "why", "confidence")}
         seen |= {"reader": reading["reader"], "quarters": reading["quarters"]}
-        shape.put(Evidence("reading", known, weight, seen))
+        added.put(Evidence("reading", known, weight, seen))
 
 
 def load(path: Path) -> dict[str, Any]:

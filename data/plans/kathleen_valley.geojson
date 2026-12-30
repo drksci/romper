@@ -1,0 +1,92 @@
+{"type": "FeatureCollection", "name": "kathleen_valley", "features": [
+  {"type": "Feature", "id": "kathleen_valley/dump-south@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.56557, -27.48036], [120.57126, -27.47901], [120.57204, -27.48047], [120.56894, -27.48312], [120.56828, -27.48582], [120.56565, -27.48577], [120.56752, -27.48328], [120.56573, -27.48216], [120.56557, -27.48036]]]},
+   "properties": {
+    "name": "kathleen_valley/dump-south",
+    "label": "dump",
+    "odds": {"tailings": 0.018, "pit": 0.048, "dump": 0.828, "water": 0.018, "works": 0.059, "ground": 0.029},
+    "known": "2026-09-30",
+    "area_km2": 0.245,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.282}},
+     {"method": "reading", "known": "2026-09-30", "support": {"dump": 3.344}, "value": {"state": "active", "why": "Dark rock with haul roads.", "confidence": 0.85, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.007, "swir": 0.243, "ndvi": 0.012}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.316}}
+    ]}},
+  {"type": "Feature", "id": "kathleen_valley/pit-main@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.55506, -27.47025], [120.5571, -27.46956], [120.56054, -27.46944], [120.5607, -27.47161], [120.55805, -27.47265], [120.55563, -27.47224], [120.55506, -27.47025]]]},
+   "properties": {
+    "name": "kathleen_valley/pit-main",
+    "label": "pit",
+    "odds": {"tailings": 0.008, "pit": 0.965, "dump": 0.01, "water": 0.003, "works": 0.01, "ground": 0.005},
+    "known": "2026-09-30",
+    "area_km2": 0.154,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.55}},
+     {"method": "reading", "known": "2026-09-30", "support": {"pit": 3.807}, "value": {"state": "active", "why": "Oval that deepens into shadow.", "confidence": 0.9, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.0, "swir": 0.22, "ndvi": 0.045}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.611}}
+    ]}},
+  {"type": "Feature", "id": "kathleen_valley/pit-slot@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.554, -27.47257], [120.55521, -27.4726], [120.55718, -27.47516], [120.55596, -27.47568], [120.554, -27.47257]]]},
+   "properties": {
+    "name": "kathleen_valley/pit-slot",
+    "label": "pit",
+    "odds": {"tailings": 0.02, "pit": 0.826, "dump": 0.033, "water": 0.02, "works": 0.067, "ground": 0.033},
+    "known": "2026-09-30",
+    "area_km2": 0.043,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.192}},
+     {"method": "reading", "known": "2026-09-30", "support": {"pit": 2.708}, "value": {"state": "idle", "why": "Narrow dark cut.", "confidence": 0.75, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.0, "swir": 0.267, "ndvi": 0.075}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.349}}
+    ]}},
+  {"type": "Feature", "id": "kathleen_valley/plant@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.54421, -27.47637], [120.55027, -27.47648], [120.55011, -27.4837], [120.54405, -27.48359], [120.54421, -27.47637]]]},
+   "properties": {
+    "name": "kathleen_valley/plant",
+    "label": "works",
+    "odds": {"tailings": 0.019, "pit": 0.019, "dump": 0.019, "water": 0.019, "works": 0.892, "ground": 0.031},
+    "known": "2026-09-30",
+    "area_km2": 0.48,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {}, "value": {"changed": 0.243}},
+     {"method": "reading", "known": "2026-09-30", "support": {"works": 3.344}, "value": {"state": "active", "why": "Buildings and laydown areas.", "confidence": 0.85, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.008, "swir": 0.395, "ndvi": 0.073}},
+     {"method": "texture", "known": "2026-09-30", "support": {}, "value": {"roughness": 0.166}}
+    ]}},
+  {"type": "Feature", "id": "kathleen_valley/stockpile@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.55088, -27.47631], [120.55311, -27.47635], [120.55299, -27.48176], [120.55076, -27.48172], [120.55088, -27.47631]]]},
+   "properties": {
+    "name": "kathleen_valley/stockpile",
+    "label": "dump",
+    "odds": {"tailings": 0.066, "pit": 0.18, "dump": 0.608, "water": 0.024, "works": 0.081, "ground": 0.04},
+    "known": "2026-09-30",
+    "area_km2": 0.132,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.502}},
+     {"method": "reading", "known": "2026-09-30", "support": {"dump": 2.015}, "value": {"state": "active", "why": "Bright pale strip beside the plant, likely ore.", "confidence": 0.6, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"ground": 0.5, "works": 0.5}, "value": {"wet": 0.0, "swir": 0.419, "ndvi": 0.037}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.212}}
+    ]}},
+  {"type": "Feature", "id": "kathleen_valley/tsf@2026-09-30",
+   "geometry": {"type": "Polygon", "coordinates": [[[120.5622, -27.46767], [120.5683, -27.46651], [120.57027, -27.46871], [120.57169, -27.47776], [120.56904, -27.47861], [120.56602, -27.47802], [120.56465, -27.47583], [120.5622, -27.46767]]]},
+   "properties": {
+    "name": "kathleen_valley/tsf",
+    "label": "tailings",
+    "odds": {"tailings": 0.983, "pit": 0.01, "dump": 0.003, "water": 0.001, "works": 0.002, "ground": 0.001},
+    "known": "2026-09-30",
+    "area_km2": 0.86,
+    "replaces": [],
+    "evidence": [
+     {"method": "activity", "known": "2026-09-30", "support": {"tailings": 1.0, "pit": 1.0, "dump": 0.7}, "value": {"changed": 0.503}},
+     {"method": "reading", "known": "2026-09-30", "support": {"tailings": 4.554}, "value": {"state": "active", "why": "Two walled cells. North filled first, pond moved south by 2026Q3.", "confidence": 0.95, "reader": "claude-opus-5-6, by eye in Claude Code", "quarters": ["2023Q1", "2024Q2", "2025Q3", "2026Q3"]}},
+     {"method": "surface", "known": "2026-09-30", "support": {"tailings": 1.5, "pit": 0.5}, "value": {"wet": 0.306, "swir": 0.256, "ndvi": -0.085}},
+     {"method": "texture", "known": "2026-09-30", "support": {"pit": 1.0, "dump": 0.5, "works": 0.7}, "value": {"roughness": 0.625}}
+    ]}}
+]}

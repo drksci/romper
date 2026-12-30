@@ -84,9 +84,8 @@ def main(argv: list[str] | None = None) -> int:
     s2.add_argument("site", choices=SITES)
     s2.add_argument("--start", default="2022-10-01")
     s2.add_argument("--end", default="2025-09-30")
-    is2 = sub.add_parser("icesat2", help="count lidar heights over a site on one date")
+    is2 = sub.add_parser("icesat2", help="download every lidar pass over a site")
     is2.add_argument("site", choices=SITES)
-    is2.add_argument("date", help="YYYY-MM-DD")
     a = p.parse_args(argv)
 
     if a.cmd == "mines":
@@ -134,5 +133,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{a.site}: {saved} saved, {failed} failed")
         return int(failed > 0)
     else:
-        print(f"{a.site} {a.date}: {len(icesat2.heights(SITES[a.site], a.date))} heights")
+        points, failed = icesat2.fetch(SITES[a.site], a.site, a.data / "is2")
+        print(f"{a.site}: {points} heights saved, {failed} dates failed")
+        return int(failed > 0)
     return 0

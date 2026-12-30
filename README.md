@@ -17,7 +17,10 @@ uv run romper sentinel2 pilgangoora         # download clear scenes, resumable
 uv run romper sentinel2 karlawinda
 uv run romper backtest                      # first test, whole-mine footprint
 uv run romper dam-backtest                  # second test, needs images for all five mines
-uv run romper icesat2 pilgangoora 2024-04-24
+uv run romper icesat2 pilgangoora           # download lidar passes, about 10 minutes
+uv run romper measure pilgangoora           # add measurements to the site plan
+uv run romper show pilgangoora              # what each feature is believed to be
+uv run romper why pilgangoora/tsf-west      # the evidence for one feature
 uv run romper mines                         # refresh mine locations
 ```
 
@@ -29,6 +32,7 @@ uv run romper mines                         # refresh mine locations
 | `tests` | Offline tests, including checks on published figures |
 | `data/reference` | Mine locations from Geoscience Australia |
 | `data/truth` | Reported quarterly tonnages, each with its source |
+| `data/plans` | One versioned GeoJSON survey plan per site |
 | `data/results` | Backtest output |
 | `scripts` | Figure generation |
 | `docs` | Site content and decision records |
