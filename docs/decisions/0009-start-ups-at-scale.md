@@ -61,3 +61,11 @@ Stops are scored the same way but reported as a second result. A pass shows only
 - Size: does the rise in light grow with the size of the mine? Rank correlation, one pair per mine.
 - New mines against restarts, and Australia against elsewhere.
 - Output: the change in light against the change in reported ore, quarter by quarter, at the five mines with reports. There are 58 quarters at only five mines, so this can suggest but not prove.
+
+## Settled once the mine list arrived, before any light was read
+
+- The list gave 75 mines, 64 with a location and 44 of those checked against two sources.
+- **Which starts count:** the start is dated to within a quarter, and it is the first listed or follows at least 180 days stopped. This leaves out mines that stop every wet season.
+- **Shared light:** nine mines sit beside a town, port or other plant and are scored separately. They are marked in `data/truth/startup_sites.csv`. Villages and hamlets were allowed.
+- **Main sample now:** 41 starts at 31 mines. The mark of 49 stands. Another 24 starts can join if their location is confirmed from daytime images. That check comes before scoring and does not look at lights.
+- Monthly light is the main test, as first written. Nightly light is a separate test with its own rule.
