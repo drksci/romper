@@ -44,6 +44,10 @@ class Layout:
     def results(self) -> Path:
         return self.data / "results"
 
+    @property
+    def plants(self) -> Path:
+        return self.data / "plants"
+
     def images(self, site: str) -> Path:
         return self.data / "s2" / site
 

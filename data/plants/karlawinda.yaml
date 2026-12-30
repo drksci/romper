@@ -53,3 +53,16 @@ facts:
   - {element: tsf-2, attribute: walls, value: built to start-up level, from: 2026-03-31, basis: reported, source: q2026mar, page: 6}
   - {element: line-2, attribute: capacity_hard, value: 2.5, unit: Mt/y, from: 2026-09-23, basis: reported, source: q2026sep, page: 1, note: 6.5 in total less 4.0; the day is that of news reports and the quarterly says only September}
   - {element: stockpile, attribute: ore, value: 8.4, unit: Mt, from: 2026-09-30, basis: reported, source: q2026sep, page: 4}
+# What the simulation draws from: lowest, most likely and highest value of each input.
+# `basis` says how good the number is. `watch` says what could narrow it from outside the fence.
+inputs:
+  hard_capacity: {low: 4.0, mode: 4.0, high: 4.0, unit: Mt/y, basis: reported, source: reserve2024, note: line 1 on fresh ore, watch: plant footprint and mill count}
+  soft_capacity: {low: 5.0, mode: 5.0, high: 5.0, unit: Mt/y, basis: reported, source: reserve2024, note: line 1 on oxide ore, watch: plant footprint and mill count}
+  oxide_share: {low: 0.0, mode: 0.25, high: 0.5, unit: share, basis: assumed, source: reserve2024, note: planned life-of-mine average 0.25; the range is a guess, watch: colour of the ore stockpile and pit floor}
+  running: {low: 0.9, mode: 1.0, high: 1.05, unit: share of rate, basis: assumed, note: guess, watch: "lights, heat, dust, water on the dam"}
+  line2_capacity: {low: 2.5, mode: 2.5, high: 2.5, unit: Mt/y, basis: reported, source: q2026sep, note: 6.5 in total less 4.0, watch: "new crusher, mill and tanks"}
+  line2_running: {low: 0.4, mode: 0.75, high: 1.0, unit: share of rate, basis: assumed, note: guess for the first full quarter, watch: second dam starting to fill}
+  grade: {low: 0.90, mode: 0.93, high: 0.96, unit: g/t, basis: derived, source: q2026sep, note: last four quarters were 0.91 to 0.95, watch: which part of the pit is being dug}
+  recovery: {low: 0.88, mode: 0.92, high: 0.95, unit: share, basis: reported, source: reserve2024, note: range is reported and the middle is a guess, watch: not visible}
+  dry_density: {low: 1.2, mode: 1.31, high: 1.6, unit: t/m3, basis: assumed, source: wa2018, note: design figure is 1.31; the range is a guess, watch: how dry and cracked the surface is}
+  beach_area: {low: 0.85, mode: 0.95, high: 1.2, unit: km2, basis: assumed, note: inside the walls of the first dam; 0.95 read from lidar profiles, watch: dam outline in each image}
