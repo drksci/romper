@@ -8,6 +8,7 @@ Rule, fixed before any reaction was read:
   less the S&P/ASX 200. The day after is included because the hour of release is not known.
 - A big move is one beyond the 90th percentile of that share's own two-day moves.
   By chance 10% of notices would be followed by one.
+- Corrected after the first run: "Pause in Trading" is a trading halt, so it is now skipped.
 - A group is worth detecting if at least 30% are big moves and there are at least 10 of them.
 - Notices of one company within 3 days are one event, kept under the first group in the list.
 
@@ -31,7 +32,7 @@ GROUPS: Final = {
     "shipping or monthly output": r"shipment|shipping|monthly|production update|sales update|operations? update|operational update|record (?:production|shipment|month)",
     "routine report": r"quarterly (?:activities|report|production)|activities report|half.?year (?:report|results|accounts)|annual report|full year results",
 }
-SKIP: Final = r"presentation|webcast|webinar|appendix|conference|briefing|advisory|date|transcript|trading halt|teleconference|invitation|details"
+SKIP: Final = r"pause in trading|presentation|webcast|webinar|appendix|conference|briefing|advisory|date|transcript|trading halt|teleconference|invitation|details"
 BIG_SHARE, WORTH, ENOUGH, MERGE_DAYS = 0.90, 0.30, 10, 3
 
 
