@@ -29,10 +29,12 @@ def nanmedian(stack: Floats) -> Floats:
     return np.asarray(np.where(n > 0, (low + high) / 2, np.nan)[0], dtype=np.float32)
 
 
-def composites(folder: Path) -> tuple[list[str], Floats]:
+def composites(folder: Path, last: str = "9999Q4") -> tuple[list[str], Floats]:
     """Median clear reflectance per quarter, shaped quarter, band, row, column."""
     groups: dict[str, list[Any]] = defaultdict(list)
     for f in sorted(folder.glob("20*.npz")):
+        if f.name[:6] > last:
+            continue
         with np.load(f) as z:
             raw, offset = z["a"], int(z["offset"])
         refl = (raw[:4].astype("f4") - offset) / 1e4
@@ -62,9 +64,9 @@ def footprint(change: NDArray[np.bool_]) -> NDArray[np.bool_]:
     return np.asarray(ndimage.binary_dilation(labels == sizes.argmax(), iterations=5))
 
 
-def signals(folder: Path) -> tuple[pd.DataFrame, NDArray[np.bool_]]:
+def signals(folder: Path, last: str = "9999Q4") -> tuple[pd.DataFrame, NDArray[np.bool_]]:
     """Changed and wet area inside the footprint, km2 per quarter."""
-    quarters, cube = composites(folder)
+    quarters, cube = composites(folder, last)
     for a, b in pairwise(pd.PeriodIndex(quarters, freq="Q")):
         if b != a + 1:
             raise ValueError(f"missing quarter after {a}")

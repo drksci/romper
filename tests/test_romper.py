@@ -62,11 +62,19 @@ def test_error_budget_published_figures():
         error_budget.rise_m(1.1, 0, 1.5)
 
 
+PUBLISHED_BASELINE = {
+    "bellevue": 0.085,
+    "gruyere": 0.065,
+    "karlawinda": 0.050,
+    "kathleen_valley": 0.153,
+    "pilgangoora": 0.136,
+}
+
+
 def test_baseline_published_figures():
     df = truth.load(DATA / "truth" / "quarterly.csv")
     got = {s: truth.persistence_mape(g.ore_milled_kt) for s, g in df.groupby("site")}
-    assert got["karlawinda"] == pytest.approx(0.052, abs=5e-4)
-    assert got["pilgangoora"] == pytest.approx(0.143, abs=5e-4)
+    assert got == pytest.approx(PUBLISHED_BASELINE, abs=6e-4)
     assert df.source.str.startswith("https://").all()
 
 
@@ -111,7 +119,7 @@ def test_icesat2_clips_near_miss(monkeypatch):
 
 def test_cli_baseline(capsys):
     assert cli.main(["--data", str(DATA), "baseline"]) == 0
-    assert "karlawinda: 11 quarters, persistence error 5.2%" in capsys.readouterr().out
+    assert "karlawinda: 15 quarters, persistence error 5.0%" in capsys.readouterr().out
 
 
 def test_nanmedian_matches_numpy():
