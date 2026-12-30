@@ -20,6 +20,7 @@ Every experiment gets one row here, whether it worked or not. The question is al
 | | Correct at the worst mine | **52%** | 55% | 65% | 🔴 |
 | **Knowing tonnes perfectly** | Trades won | **25%** (1 of 4) | 50% | 60% | ⚪ too few |
 | | Average profit | **-11.4%** | above 0% | 2% | ⚪ too few |
+| **Tonnage surprises at gold producers** | Quarters with a 10% surprise | **2** of 18 | 10 | 15 | 🔴 |
 | **Gas use** (Telfer) | Direction of tonnes right | **72%** (18 of 25) | 60% | 70% | 🟢 |
 | | Odds the link to tonnes is chance | **0.01%** | 10% | 5% | 🟢 |
 | | Shutdowns where gas fell 30% | **50%** (2 of 4) | 50% | 70% | 🟡 |
@@ -28,6 +29,8 @@ Every experiment gets one row here, whether it worked or not. The question is al
 The Proven marks were set before the results. The Promising marks were added on 30 December 2026, after these results were known, so they only decide what gets a second try. All scores are from setup mines, and Proven in full needs the unseen mines.
 
 **Gas use, checks made after the score:** guessing from the time of year alone gets the direction right in 19 of 25 quarters, so 72% is not evidence by itself. With the time of year removed, the link to tonnes is still strong (0.80). Forecast error is 7.9%, against 10.9% for repeating last quarter and 7.4% for the average so far. All of it is one mine.
+
+**Tonnage surprises:** the test was to see whether a 10% surprise in ore milled moved the share price. At five ASX gold producers over the last year, ore milled moved that much in 2 of 18 quarters, so the test stopped before any price was looked up. Gold output moved that much in 6 of 19. The list of companies dates from November 2022, only 7 of the 12 were searched, and some first announcement dates are unconfirmed. Facts are in `data/truth/production_surprises.csv`.
 
 ## Every experiment
 

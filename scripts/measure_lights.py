@@ -2,7 +2,7 @@
 
 Uses the measure fixed in night_lights.py. A file covers many mines, so each is opened once.
 
-    uv run --with h5py --with fsspec --with aiohttp python scripts/measure_lights.py
+    uv run --with h5py python scripts/measure_lights.py
 """
 
 import signal
