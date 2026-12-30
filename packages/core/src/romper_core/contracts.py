@@ -53,6 +53,7 @@ class Method(StrEnum):
     """Ways of raising an alert. RAIN is the control that a real method has to beat."""
 
     DAM_WETNESS = "dam-wetness"
+    NIGHT_LIGHTS = "night-lights"
     RADAR = "radar"
     RAIN = "rain"
 

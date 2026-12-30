@@ -11,6 +11,7 @@ from romper_core import okf
 from romper_core.registry import ALWAYS
 
 from romper_survey import (
+    alerts,
     backtests,
     etl,
     features,
@@ -108,6 +109,11 @@ def _icesat2(a: Namespace, layout: Layout) -> int:
     return int(failed > 0)
 
 
+def _alerts(_: Namespace, layout: Layout) -> int:
+    alerts.write(layout)
+    return 0
+
+
 def _etl(a: Namespace, _: Layout) -> int:
     etl.build(Path(), a.out)
     return okf.report(a.out)
@@ -144,6 +150,7 @@ def parser() -> argparse.ArgumentParser:
     images.add_argument("--start", default="2022-10-01")
     images.add_argument("--end", default="2025-09-30")
     add("icesat2", _icesat2, "download every lidar pass over a site", site=True)
+    add("alerts", _alerts, "raise alerts from every method's measurements")
     build = add("etl", _etl, "build the knowledge bundle from the registry, reports and plans")
     build.add_argument("--out", type=Path, default=Path("out/knowledge"))
     check = add("check", _check, "check a knowledge bundle")

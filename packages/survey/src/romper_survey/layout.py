@@ -33,6 +33,14 @@ class Layout:
         return self.data / "alerts" / "coverage.csv"
 
     @property
+    def panel(self) -> Path:
+        return self.data / "truth" / "panel.csv"
+
+    @property
+    def measurements(self) -> Path:
+        return self.data / "measurements"
+
+    @property
     def results(self) -> Path:
         return self.data / "results"
 

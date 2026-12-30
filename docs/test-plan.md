@@ -41,6 +41,39 @@ Gate 3 uses the trader in [decision 6](decisions/0006-knowledge-bundle.md), and 
 | **I** | Tailings edge | Does the edge of the tailings show height? | Sentinel-2, 10 m | **Dropped.** Off by 4.1 m on average |
 | **J** | Trained model | Can A to F together forecast output? | Results of the others | Last, and only if one of them passes |
 
+## Start from the trade
+
+A method is only worth building if someone could act on it before the next report. That rules some things out, however sound they are.
+
+| Step | Question | If the answer is no |
+|---|---|---|
+| **1. Prize** | If we knew this perfectly in advance, would it have made money? | Stop. No measurement can help |
+| **2. Physics** | Is it large enough to see from space within weeks? | Stop, or find another sign of it |
+| **3. Detect** | Do we see it at known events, without many false alarms? | Try the next method |
+| **4. Lead** | Do we see it before the company says so? | Keep it only as a check |
+| **5. Trade** | Does it pay after costs at mines we have not used? | Stop |
+
+**Step 1 comes first now.** We had been working from step 3. A first check at four trades found that knowing tonnes milled was not enough: shares moved about 9% on reports, but not in the direction of the tonnes. The next job is to widen that to at least 30 reports and see which facts did move prices: tonnes, grade, cost, guidance, or a start-up running early or late.
+
+**Quarterly tonnes from height is out.** A large mill adds about 1.1 Mt a quarter. At 1.5 t/m³ over 1 km² that raises the dam 0.73 m. To see a 10% surprise we would need the average height to within about 2.5 cm, and free data gives 30 to 40 cm. A yearly figure may be possible, but comes too late to trade.
+
+## Know the storage first
+
+What can be seen depends on where the tailings go. Each mine's type is looked up in public documents before any method is tried on it.
+
+| Storage | What it looks like | Useful | Not useful |
+|---|---|---|---|
+| Slurry dam, one or more cells | Sand settles near the outlets and fine slimes near the pond. The beach dries from the edges | Dam water, beach drying | Pond alone, as a sign of a stop |
+| Thickened | Steeper beach, little pond | Beach wetness, radar | Dam water |
+| Filtered dry stack | Like a waste dump | Growth, colour | Dam water |
+| Old pit | Filled below ground, often under water | Pit lake level | Height, once under water |
+| Paste fill underground | Nothing at the surface | Lights, plant, stockpiles | Every dam method |
+| Mixed with waste rock | Inside a dump | Lights, plant, stockpiles | Every dam method |
+
+This explains some misses. Bellevue is an underground mine, so if it sends tailings back underground its dam would show little water. That still has to be checked. These are general engineering patterns and have not been confirmed mine by mine.
+
+**What colour can add:** tailings are the same minerals as the ore, ground fine. Colour can suggest fresh or old, oxide or fresh rock, and wet or dry. It cannot give tonnes or grade.
+
 ## The order we try things
 
 1. **Simple and quick.** One measurement and one threshold, on known events, in a day. [Dam water](dam-water.md) was the first.
