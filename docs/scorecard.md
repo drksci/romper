@@ -56,6 +56,7 @@ Gas use comes from the [Gas Bulletin Board (WA)](https://gbbwa.aemo.com.au), pub
 | 11 | Dam water, 2018 to 2026 | Rule fixed after row 4 | 14 events, 9 mines | 5 of 14 found. 0.40 false alarms a year | No, 6 days after | Not shown |
 | 12 | Night lights, 2018 to 2026 | Yes | 16 events, 10 mines | 5 of 16 found. 0.27 false alarms a year | Starts sometimes, stops no | Not shown. Test early brightening under a new rule |
 | 13 | [What caused the biggest share moves?](decisions/0008-biggest-moves.md) | Yes | 12 companies, 60 moves and 60 random days | 3 site events, 1 of them early | – | Not shown |
+| 14 | Warm slurry on the dam at night, weather removed | Yes | Telfer, 123 usable nights of 484; 12 during a shutdown | Running nights rank above stopped nights 53% of the time (range 45% to 62%, needed 80%). A coin toss gets 50% | No | Dropped |
 
 Rows 4, 6, 11 and 12 use the shared scoring code. Row 5 used its own first rule, and row 12 replaces it.
 
