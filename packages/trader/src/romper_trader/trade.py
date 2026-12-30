@@ -11,6 +11,8 @@ import yaml
 from romper_core import okf
 from romper_core.contracts import Folder, Method, PageType
 
+from romper_trader.prices import SOURCES
+
 ENGINE: Final = "vectorbt"
 STARTING_CASH: Final = 100_000.0
 TRADE_COLUMNS: Final = ("entity", "period", "value", "known_at", "buy", "sell")
@@ -159,7 +161,7 @@ def run(bundle: Path, rule: Rule, close: pd.DataFrame, step: int | None = None) 
         "engine": f"{ENGINE}/{version(ENGINE)}",
         "companies": sorted(close.columns),
         "prices": {
-            "source": "EODHD",
+            "source": close.attrs.get(SOURCES, "unknown"),
             "from": str(close.index[0].date()),
             "to": str(close.index[-1].date()),
             "sessions": len(close),

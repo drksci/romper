@@ -26,6 +26,6 @@ The project covers listed companies anywhere and the sites they operate. People,
 
 ## Limits
 
-- Prices come from a free EODHD account: one year of history and 20 calls a day. Prices, news and report text are licensed and are not stored.
+- Prices come from Yahoo Finance, which is free and goes back years. A free EODHD account, with one year of history and 20 calls a day, covers symbols Yahoo lacks. Prices, news and report text are licensed and are not stored.
 - Many figures were copied from later reports, so their dates are late.
 - Fundamentals need a paid account.

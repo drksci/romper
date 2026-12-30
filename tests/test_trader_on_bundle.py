@@ -22,9 +22,21 @@ def test_price_errors_do_not_show_the_key(monkeypatch):
 
     monkeypatch.setattr(requests, "get", fail)
     with pytest.raises(RuntimeError) as e:
-        feed.closes("A.AU", "2025-01-01")
+        feed.from_eodhd("A.AU", "2025-01-01")
     assert "SECRET" not in str(e.value)
     assert e.value.__suppress_context__
+
+
+def test_yahoo_comes_first_and_eodhd_is_the_backup(monkeypatch):
+    days = pd.bdate_range("2025-07-01", periods=3)
+    monkeypatch.setattr(
+        feed, "from_yahoo", lambda s, _: pd.Series([1.0] * 3, days) if s == "A.AU" else pd.Series()
+    )
+    monkeypatch.setattr(feed, "from_eodhd", lambda *_: pd.Series([2.0] * 3, days))
+    assert feed.table({"a": "A.AU"}).attrs[feed.SOURCES] == feed.YAHOO
+    both = feed.table({"a": "A.AU", "b": "B.AU"})
+    assert both.iloc[0].tolist() == [1.0, 2.0]
+    assert both.attrs[feed.SOURCES] == f"{feed.EODHD} and {feed.YAHOO}"
 
 
 def prices(n=100, names=("xasx/a", "xasx/b")):
