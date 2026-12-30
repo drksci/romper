@@ -2,6 +2,30 @@
 
 Every experiment gets one row here, whether it worked or not. The question is always the same: **does this tell us something that moves the share price, before the next report?**
 
+## Scores against the marks
+
+🟢 **Proven** goes on to be tested against the news. 🟡 **Promising** earns one improved retest, never a trade. 🔴 **Not shown** is dropped, or the question changes. ⚪ is not measured. A method's grade is its worst mark.
+
+| Method | Measure | Score | 🟡 Promising | 🟢 Proven | Mark |
+|---|---|---|---|---|---|
+| **Night lights** | Events found | **67%** (6 of 9) | 50% | 70% | 🟡 |
+| | False alarms a year | not measured | 2 or fewer | 1 or fewer | ⚪ |
+| **Dam water** | Events found | **44%** (4 of 9) | 50% | 70% | 🔴 |
+| | False alarms a year | **0.15** | 2 or fewer | 1 or fewer | 🟢 |
+| **Rain alone** (control) | Events found | **44%** (7 of 16) | 50% | 70% | 🔴 |
+| | False alarms a year | **1.77** | 2 or fewer | 1 or fewer | 🟡 |
+| **Change on the dam** | Odds the link to tonnes is chance | **8.1%** | 10% | 5% | 🟡 |
+| | Forecast error | **10.4%** | 9.3% | 9.3% | 🔴 |
+| **Colour** | Correct at unseen mines | **60%** | 65% | 75% | 🔴 |
+| | Correct at the worst mine | **52%** | 55% | 65% | 🔴 |
+| **Knowing tonnes perfectly** | Trades won | **25%** (1 of 4) | 50% | 60% | ⚪ too few |
+| | Average profit | **-11.4%** | above 0% | 2% | ⚪ too few |
+| **Radar stillness, tyre tracks** | Events found | not tested | 50% | 70% | ⚪ |
+
+The Proven marks were set before the results. The Promising marks were added on 30 December 2026, after these results were known, so they only decide what gets a second try. All scores are from setup mines, and Proven in full needs the unseen mines.
+
+## Every experiment
+
 | # | Experiment | Rule set first? | Sample | Result | Before the news? | Decision |
 |---|---|---|---|---|---|---|
 | 1 | Whole-mine change against tonnes | Yes | 2 mines, 21 quarters | No reliable link | – | Dropped |
