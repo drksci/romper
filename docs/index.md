@@ -10,8 +10,8 @@ Assuming a mine mills the same tonnage as last quarter gives these average error
 
 | Mine | Quarters | Average error |
 |---|---|---|
-| Karlawinda (ASX:CMM) | 15, March 2023 to September 2026 | 5.0% |
-| Gruyere (formerly ASX:GOR) | 9, June 2023 to June 2025 | 6.5% |
+| Karlawinda (ASX:CMM) | 19, March 2022 to September 2026 | 4.8% |
+| Gruyere (formerly ASX:GOR) | 13, September 2021 to June 2025, with a gap from September 2022 to March 2023 | 6.5% |
 | Bellevue (ASX:BGL) | 11, December 2023 to June 2026 | 8.5% |
 | Pilgangoora (ASX:PLS) | 14, June 2023 to September 2026 | 13.6% |
 | Kathleen Valley (ASX:LTR) | 9, September 2024 to September 2026 | 15.3% |

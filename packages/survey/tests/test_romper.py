@@ -64,7 +64,7 @@ def test_error_budget_published_figures():
 PUBLISHED_BASELINE = {
     "bellevue": 0.085,
     "gruyere": 0.065,
-    "karlawinda": 0.050,
+    "karlawinda": 0.048,
     "kathleen_valley": 0.153,
     "pilgangoora": 0.136,
 }
@@ -118,7 +118,7 @@ def test_icesat2_clips_near_miss(monkeypatch):
 
 def test_cli_baseline(capsys):
     assert cli.main(["--data", str(DATA), "baseline"]) == 0
-    assert "karlawinda: 15 quarters, persistence error 5.0%" in capsys.readouterr().out
+    assert "karlawinda: 19 quarters, persistence error 4.8%" in capsys.readouterr().out
 
 
 def test_nanmedian_matches_numpy():
