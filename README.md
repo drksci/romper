@@ -2,7 +2,7 @@
 
 Can open satellite and lidar data show how much ore an Australian mine processed, before the company reports it?
 
-This is early research. It has reported tonnages for two ASX-listed mines, a Sentinel-2 pipeline, an ICESat-2 lidar reader and a baseline to test against. The first backtest found no reliable signal. It does not forecast share prices, and nothing here is financial advice.
+This is early research. It has reported tonnages for five Australian mines, a Sentinel-2 pipeline, an ICESat-2 lidar reader and a baseline to test against. Two backtests have found no usable signal so far. It does not forecast share prices, and nothing here is financial advice.
 
 **[Findings and documentation](https://drksci.github.io/romper/)**
 
@@ -15,7 +15,8 @@ uv sync
 uv run romper baseline                      # error of "same as last quarter"
 uv run romper sentinel2 pilgangoora         # download clear scenes, resumable
 uv run romper sentinel2 karlawinda
-uv run romper backtest                      # compare signals with reported tonnages
+uv run romper backtest                      # first test, whole-mine footprint
+uv run romper dam-backtest                  # second test, needs images for all five mines
 uv run romper icesat2 pilgangoora 2024-04-24
 uv run romper mines                         # refresh mine locations
 ```

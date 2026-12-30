@@ -2,7 +2,7 @@
 
 Nearly every tonne of ore that goes through a mill leaves tailings behind. If the growth of a tailings dam can be measured from space, it should show how much ore a mine processed before the company reports it. This project tests that on Australian mines.
 
-**No usable signal has been found yet, and precision is the main obstacle.** Free lidar often misses the dam, and paid satellite height models are too coarse for quarterly tonnage at a steady mine.
+**Two tests on free satellite images have not found a usable signal.** Precision is the main obstacle. Free lidar often misses the dam, and paid satellite height models are too coarse for quarterly tonnage at a steady mine.
 
 ## A simple forecast is hard to improve on
 
@@ -10,8 +10,11 @@ Assuming a mine mills the same tonnage as last quarter gives these average error
 
 | Mine | Quarters | Average error |
 |---|---|---|
-| Karlawinda (ASX:CMM) | 11, March 2023 to September 2025 | 5.2% |
-| Pilgangoora (ASX:PLS) | 10, June 2023 to September 2025 | 14.3% |
+| Karlawinda (ASX:CMM) | 15, March 2023 to September 2026 | 5.0% |
+| Gruyere (formerly ASX:GOR) | 9, June 2023 to June 2025 | 6.5% |
+| Bellevue (ASX:BGL) | 11, December 2023 to June 2026 | 8.5% |
+| Pilgangoora (ASX:PLS) | 14, June 2023 to September 2026 | 13.6% |
+| Kathleen Valley (ASX:LTR) | 9, September 2024 to September 2026 | 15.3% |
 
 A satellite method has to do better than this to be useful. Mines that are ramping up, shutting down or changing plans leave more room to improve.
 
@@ -43,9 +46,42 @@ March 2025 had the lowest throughput and the second-highest gold output. A metal
 
 ICESat-2 measures heights along narrow lines. On 24 April 2024 its nearest returned beam passed just west of the 10 km box around Pilgangoora. Whether any pass crosses a tailings dam at the study sites is still to be checked.
 
-## Surface change backtest
+## Dam outline test
 
-**The first satellite test found no reliable signal.** It compared quarterly changed area and wet area from Sentinel-2 with reported tonnages.
+**The main test did not pass.** Quarterly surface change inside hand-drawn dam outlines had a weak link to ore milled across five mines, and it forecast worse than repeating last quarter. The [rules](decisions/0003-dam-outline-test.md) were published before the test was run.
+
+| Test | Needed | Result |
+|---|---|---|
+| Link between changed share and ore milled, 58 quarters | Positive, p below 0.05 | Correlation 0.24, p = 0.08 |
+| Average forecast error, 28 quarters | Below 9.3%, the error of repeating last quarter | 10.4% |
+
+![False-colour satellite images of five tailings dams with their outlines](assets/dam_outlines.png)
+
+*Dam outlines in cyan over July to September 2026 imagery. Contains modified Copernicus Sentinel data 2026.*
+
+Results for each mine are descriptive only:
+
+| Mine | Quarters | Changed share | Wet share |
+|---|---|---|---|
+| Bellevue | 11 | 0.66 | 0.78 |
+| Kathleen Valley | 9 | 0.35 | 0.62 |
+| Pilgangoora | 14 | 0.30 | 0.41 |
+| Gruyere | 9 | 0.15 | 0.08 |
+| Karlawinda | 15 | -0.14 | -0.18 |
+| All five | 58 | 0.24 | 0.31 |
+
+Two checks were made after seeing these results:
+
+- **Wet share is a shared trend, not a signal.** Its overall link has p = 0.02, but with each mine's trend over time removed it falls from 0.31 to 0.02.
+- **Changed share leans on one mine.** It holds at 0.25 with the trend removed, but drops to 0.14 without Bellevue.
+
+**Dam use is visible even though tonnage is not.** Pilgangoora's western dam was dry in the September 2025 quarter and in use a year later. New dams, start-ups and stoppages may be better targets for free imagery than quarterly tonnes.
+
+Finniss was left out because no quarterly ore tonnage was found in its reports. Bellevue's September 2026 quarter was left out because only a second-hand figure was found.
+
+## First test
+
+**The first test, on whole-mine footprints, found no reliable signal.** It compared quarterly changed area and wet area from Sentinel-2 with reported tonnages.
 
 | Mine | Satellite signal | Reported figure | Quarters | Rank correlation | p |
 |---|---|---|---|---|---|
@@ -66,7 +102,7 @@ One result reaches p = 0.05, but with eight comparisons a result like that is li
 
 Karlawinda's footprint runs into a creek line west of the mine, so plant growth is probably being counted as mining there. That weakens its strongest result further. The settings were not changed after seeing the results.
 
-The [method](method.md) was fixed first. Next, the same comparison should be run inside dam outlines drawn by hand, with rainfall and vegetation accounted for, on more mines and quarters.
+The [method](method.md) was fixed first.
 
 ## Not financial advice
 

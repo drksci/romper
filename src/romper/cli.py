@@ -1,12 +1,45 @@
 """Command line entry point."""
 
 import argparse
+import json
 from pathlib import Path
 
 import pandas as pd
 
 from romper import activity, icesat2, mines, sentinel2, truth
 from romper.sites import SITES
+
+FIRST_TEST_SITES = ("karlawinda", "pilgangoora")
+FIRST_TEST_END = "2025Q3"
+
+
+def dam_backtest(data: Path) -> None:
+    out = data / "results"
+    out.mkdir(exist_ok=True)
+    outlines = json.loads((data / "reference" / "dam_outlines.geojson").read_text())
+    reported = truth.load(data / "truth" / "quarterly.csv")
+    parts = []
+    for f in outlines["features"]:
+        site = f["properties"]["site"]
+        sig = activity.dam_signals(data / "s2" / site, f["geometry"]).assign(site=site)
+        df = sig.merge(reported[["site", "quarter", "ore_milled_kt"]], on=["site", "quarter"])
+        parts.append(df.dropna())
+    rows = pd.concat(parts, ignore_index=True)
+    rows = rows[rows.groupby("site").quarter.transform("size") >= 6]
+    rows.round(4).to_csv(out / "dam_signals.csv", index=False)
+    scores = []
+    for signal in ("changed", "wet"):
+        for site in ("all", *rows.site.unique()):
+            g = rows if site == "all" else rows[rows.site == site]
+            rho, p = activity.pooled(g, signal)
+            scores.append({"signal": signal, "site": site, "quarters": len(g), "rho": rho, "p": p})
+    result = pd.DataFrame(scores).round(4)
+    result.to_csv(out / "dam_backtest.csv", index=False)
+    print(result.to_string(index=False))
+    errors = activity.forecast_errors(rows, "changed")
+    errors.round(4).to_csv(out / "dam_forecast.csv", index=False)
+    print(errors.groupby("site")[["model", "last_quarter"]].mean().round(3).to_string())
+    print(errors[["model", "last_quarter"]].mean().round(3).to_string())
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -16,6 +49,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("mines", help="refresh Geoscience Australia mine locations")
     sub.add_parser("baseline", help="error of assuming last quarter's throughput")
     sub.add_parser("backtest", help="compare satellite signals with reported tonnages")
+    sub.add_parser("dam-backtest", help="run the pre-set dam outline test (decision 3)")
     s2 = sub.add_parser("sentinel2", help="download clear scenes for one site")
     s2.add_argument("site", choices=SITES)
     s2.add_argument("--start", default="2022-10-01")
@@ -36,8 +70,11 @@ def main(argv: list[str] | None = None) -> int:
         out = a.data / "results"
         out.mkdir(exist_ok=True)
         sigs, scores = [], []
-        for site, g in truth.load(a.data / "truth" / "quarterly.csv").groupby("site"):
-            sig, mask = activity.signals(a.data / "s2" / str(site))
+        reported = truth.load(a.data / "truth" / "quarterly.csv")
+        # The first test is frozen to the mines and quarters it was published with.
+        first = reported.site.isin(FIRST_TEST_SITES) & (reported.quarter <= FIRST_TEST_END)
+        for site, g in reported[first].groupby("site"):
+            sig, mask = activity.signals(a.data / "s2" / str(site), FIRST_TEST_END)
             print(f"{site}: footprint {mask.sum() * activity.PIXEL_KM2:.1f} km2")
             sigs.append(sig.assign(site=site))
             scores.append(activity.backtest(sig, g).assign(site=site))
@@ -45,6 +82,8 @@ def main(argv: list[str] | None = None) -> int:
         result = pd.concat(scores).round(3)
         result.to_csv(out / "backtest.csv", index=False)
         print(result.to_string(index=False))
+    elif a.cmd == "dam-backtest":
+        dam_backtest(a.data)
     elif a.cmd == "sentinel2":
         out = a.data / "s2" / a.site
         saved, failed = sentinel2.fetch(SITES[a.site], a.start, a.end, out)
