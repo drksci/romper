@@ -15,7 +15,7 @@ Rule, fixed before any price was read for it:
 - Second result: the same trades using the tonnes later reported, which is perfect knowledge.
   If that does not pay, no ship count can.
 
-    python scripts/ship_trades.py SHIPMENTS_CSV
+    python scripts/ship_trades.py SHIPMENTS_CSV TRADES_CSV
 """
 
 import sys
@@ -83,7 +83,7 @@ def main() -> None:
                 f"average {gain.mean():+.1%} [{low:+.1%}, {high:+.1%}]  median {gain.median():+.1%}"
             )
     print("link between surprise and move", t[["ships", "real", "move"]].corr("spearman").round(2))
-    t.round(3).to_csv("/tmp/ship_trades.csv", index=False)
+    t.round(3).to_csv(sys.argv[2], index=False)
 
 
 if __name__ == "__main__":

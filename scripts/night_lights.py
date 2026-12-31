@@ -74,9 +74,7 @@ class RemoteFile(io.RawIOBase):
     def __init__(self, url: str, headers: dict[str, str]) -> None:
         self.at = 0
         self.session = requests.Session()
-        first = self.session.get(
-            url, headers={**headers, "Range": "bytes=0-0"}, timeout=30
-        )
+        first = self.session.get(url, headers={**headers, "Range": "bytes=0-0"}, timeout=30)
         first.raise_for_status()
         self.url = first.url  # the signed link, so later reads skip the login step
         self.size = int(first.headers["Content-Range"].split("/")[1])
@@ -106,9 +104,7 @@ class RemoteFile(io.RawIOBase):
         return len(r.content)
 
 
-def glow(
-    field: Any, job: tuple[str, float, float, str, str]
-) -> tuple[str, str, float, int]:
+def glow(field: Any, job: tuple[str, float, float, str, str]) -> tuple[str, str, float, int]:
     """Light of one mine above its surroundings, from an open file."""
     mine, lon, lat, month, _ = job
     lats, lons = field["lat"], field["lon"]
@@ -139,9 +135,7 @@ def lights(
     headers = {"Authorization": f"Bearer {os.environ[TOKEN]}"}
     for attempt in range(3):
         try:
-            with h5py.File(
-                io.BufferedReader(RemoteFile(jobs[0][4], headers), 2**18)
-            ) as f:
+            with h5py.File(io.BufferedReader(RemoteFile(jobs[0][4], headers), 2**18)) as f:
                 grid: Any = f["HDFEOS/GRIDS/VIIRS_Grid_DNB_2d/Data Fields"]
                 field = {
                     "lat": grid["lat"][:],
@@ -181,10 +175,7 @@ def main() -> None:
     series = pd.read_csv(SERIES)
     for mine, (_, _, event, month) in EVENTS.items():
         g = series[series.mine == mine].dropna()
-        ago = (
-            pd.PeriodIndex(g.month, freq="M").astype("int64")
-            - pd.Period(month, freq="M").ordinal
-        )
+        ago = pd.PeriodIndex(g.month, freq="M").astype("int64") - pd.Period(month, freq="M").ordinal
         parts = {
             "earlier": g.light[(ago >= -FARTHEST) & (ago < -FAR)],
             "before": g.light[(ago >= -FAR) & (ago <= -NEAR)],

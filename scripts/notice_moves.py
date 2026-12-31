@@ -24,15 +24,15 @@ import yfinance as yf
 
 INDEX: Final = "^AXJO"
 GROUPS: Final = {
-    "stoppage or incident": r"suspen(?!sion from quot|sion from official|sion of trading)\w* (?:of )?(?:mining|operation|production|process)|care and maintenance|rockfall|\bfire\b|fatal|incident|outage|breakdown|wall (?:failure|slip)|flood|stoppage|force majeure|curtail|pause",
+    "stoppage or incident": r"suspen(?!sion from quot|sion from official|sion of trading)\w* (?:of )?(?:mining|operation|production|process)|care and maintenance|rockfall|\bfire\b|fatal|incident|outage|breakdown|wall (?:failure|slip)|flood|stoppage|force majeure|curtail|pause",  # noqa: E501
     "weather": r"cyclone|weather|rainfall|wet season",
-    "guidance change": r"guidance|outlook|revis\w+ (?:plan|forecast)|downgrade|upgrade to (?:production|fy)",
+    "guidance change": r"guidance|outlook|revis\w+ (?:plan|forecast)|downgrade|upgrade to (?:production|fy)",  # noqa: E501
     "restart": r"restart|resum(?:e|es|ed|ption)|recommenc",
-    "start-up milestone": r"first (?:ore|production|concentrate|gold|shipment|spodumene|product|coal|sales)|commission|ramp.?up|commercial production|nameplate|commences? (?:production|mining|operations|processing)",
-    "shipping or monthly output": r"shipment|shipping|monthly|production update|sales update|operations? update|operational update|record (?:production|shipment|month)",
-    "routine report": r"quarterly (?:activities|report|production)|activities report|half.?year (?:report|results|accounts)|annual report|full year results",
+    "start-up milestone": r"first (?:ore|production|concentrate|gold|shipment|spodumene|product|coal|sales)|commission|ramp.?up|commercial production|nameplate|commences? (?:production|mining|operations|processing)",  # noqa: E501
+    "shipping or monthly output": r"shipment|shipping|monthly|production update|sales update|operations? update|operational update|record (?:production|shipment|month)",  # noqa: E501
+    "routine report": r"quarterly (?:activities|report|production)|activities report|half.?year (?:report|results|accounts)|annual report|full year results",  # noqa: E501
 }
-SKIP: Final = r"pause in trading|presentation|webcast|webinar|appendix|conference|briefing|advisory|date|transcript|trading halt|teleconference|invitation|details"
+SKIP: Final = r"pause in trading|presentation|webcast|webinar|appendix|conference|briefing|advisory|date|transcript|trading halt|teleconference|invitation|details"  # noqa: E501
 BIG_SHARE, WORTH, ENOUGH, MERGE_DAYS = 0.90, 0.30, 10, 3
 
 
@@ -68,7 +68,6 @@ def main() -> None:
         two = p / p.shift(2) - 1  # close before to close after, labelled by the day after
         move = two.iloc[:, 0] - two.iloc[:, 1]
         size = move.abs().rolling(250, 100).quantile(BIG_SHARE).shift(2)
-        last = pd.Timestamp(0)
         g = a[a.ticker == t].sort_values(["date", "rank"])
         cluster = (g.date.diff().dt.days > MERGE_DAYS).cumsum()
         for _, c in g.groupby(cluster):

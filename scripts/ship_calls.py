@@ -108,9 +108,7 @@ def main() -> None:
             mixed = d.groupby("ticker").d_calls.transform(lambda v: rng.permutation(v.to_numpy()))
             luck += d.d_kt.corr(mixed, method="spearman") >= rho
         tries = SHUFFLES // 5 if days is None else SHUFFLES
-        print(
-            f"\n{name}: {len(d)} changes, rho {rho:.2f}, odds of luck {(luck + 1) / (tries + 1):.4f}"
-        )
+        print(f"\n{name}: {len(d)} changes, rho {rho:.2f}, odds {(luck + 1) / (tries + 1):.4f}")
         print("  direction right on big changes:", right(d, "d_calls"))
         print("  opposite of last change:       ", right(d, "before", -1))
         for ticker, g in d.groupby("ticker"):

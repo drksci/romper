@@ -2,6 +2,9 @@
 
 Nearly every tonne of ore that goes through a mill leaves tailings behind. If the growth of a tailings dam can be measured from space, it should show how much ore a mine processed before the company reports it. This project tests that on Australian mines.
 
+!!! note "Finished, 31 December 2026"
+    The trading project has stopped. No free data gave a usable early view of a quarter, and trading on tonnes known in advance lost money. See the [scorecard](scorecard.md) and the write-up, [Watching mines from orbit](https://drksci.com/mine-watch). The rest of this page is the early work, kept as it was.
+
 **Two tests on free satellite images have not found a usable signal.** **Free lidar looks more promising.** It shows the Karlawinda dam rising steadily, but turning that rise into tonnes failed its first test, and passes are months apart. Paid satellite height models are too coarse for quarterly tonnage at a steady mine.
 
 ## A simple forecast is hard to improve on

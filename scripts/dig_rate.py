@@ -70,7 +70,7 @@ def site_pairs(job: tuple[str, str]) -> pd.DataFrame:
     seen = {f.stem: bands(f) for f in files}
     dates = pd.to_datetime(list(seen))
     rows = []
-    for i, a in enumerate(dates):
+    for a in dates:
         gaps = (dates - a).days
         later = np.flatnonzero((gaps >= NEAR_DAYS) & (gaps <= FAR_DAYS))
         if not len(later):
