@@ -72,10 +72,13 @@ Gas use comes from the [Gas Bulletin Board (WA)](https://gbbwa.aemo.com.au), pub
 | 21 | Ships seen by radar against tonnes shipped | No, a first look | Metro Mining, 12 months | Correlation 0.18. Only 1 to 3 usable passes a month | – | Dropped |
 | 22 | Dam heat by day, before and after a stop | No, a first look | 4 mines, 447 Landsat images | Change of +0.2 to +1.7 °C, no larger than ordinary swings | – | Dropped |
 | 23 | Early signs in documents, read blind | No, a first look | 92 large price moves, 92 ordinary periods | Possible sign before 24, against 12. No reliable direction | – | Not a rule to trade |
+| 24 | Which notices between reports move the shares? | Yes, corrected once | 10 companies, 26 notices | No group reached the ten needed: 8 shipping, 6 restarts, 5 start-ups, 4 stoppages, 3 guidance changes. Routine reports had a large move 27% of the time, against 10% by chance | – | Too few to judge |
 
 Rows 4, 6, 11 and 12 use the shared scoring code. Row 5 used its own first rule, and row 12 replaces it.
 
 Raw ship calls for rows 18 to 20 come from IMF PortWatch and are not kept here, because its terms for passing on the data have not been checked. `scripts/ship_calls.py` fetches them.
+
+Row 24 first passed for stoppages, with 16 notices, because trading halts were counted. Without them four were left. Row 18 uses tonnes from Koolan Island alone for Mount Gibson; Grange by itself scored 0.58, just under the mark.
 
 ## Known faults in earlier rows
 
