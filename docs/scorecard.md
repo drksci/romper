@@ -6,7 +6,7 @@ Every experiment gets one row here, whether it worked or not. The question is al
 
 **The trading project has stopped.** Free data did not show a company's quarter early enough or closely enough, and where the tonnes could be known in advance, trading on them lost money. The same data does follow a mine over years. Nobody has tested whether that is worth paying for.
 
-The full write-up is [Watching mines from orbit](https://drksci.com/mine-watch).
+The full write-up is [Romper](https://drksci.com/romper).
 
 ## Scores against the marks
 
