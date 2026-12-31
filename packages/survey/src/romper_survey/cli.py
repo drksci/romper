@@ -18,6 +18,7 @@ from romper_survey import (
     icesat2,
     mines,
     plan,
+    plant,
     readings,
     sentinel2,
     truth,
@@ -114,6 +115,26 @@ def _alerts(_: Namespace, layout: Layout) -> int:
     return 0
 
 
+def _plant(a: Namespace, layout: Layout) -> int:
+    model = plant.load(layout.plants, a.site)
+    if not model.inputs:
+        print(f"{a.site} has no input ranges yet")
+        return 1
+    print(f"{'input':16}{'low':>7}{'likely':>8}{'high':>7}  {'unit':15}{'basis':10}note")
+    for name, e in model.inputs.items():
+        numbers = f"{e.low:7.2f}{e.mode:8.2f}{e.high:7.2f}"
+        print(f"{name:16}{numbers}  {e.unit:15}{e.basis:10}{e.note}")
+    days = len(plant.quarter_days(a.quarter))
+    second = days if a.line2_days is None else a.line2_days
+    moved = plant.swings(model, days, second)
+    for result, (low, middle, high) in plant.simulate(model, days, second).items():
+        print(f"\n{a.quarter} {result}: {middle:.1f}, range {low:.1f} to {high:.1f}")
+        for name, by in sorted(moved.items(), key=lambda kv: -abs(kv[1][result])):
+            if by[result]:
+                print(f"  {name:16}{by[result]:+9.1f} from its low to its high")
+    return 0
+
+
 def _etl(a: Namespace, _: Layout) -> int:
     etl.build(Path(), a.out)
     return okf.report(a.out)
@@ -150,6 +171,9 @@ def parser() -> argparse.ArgumentParser:
     images.add_argument("--start", default="2022-10-01")
     images.add_argument("--end", default="2025-09-30")
     add("icesat2", _icesat2, "download every lidar pass over a site", site=True)
+    model = add("plant", _plant, "simulate a plant and show every input's range", site=True)
+    model.add_argument("quarter", help="for example 2026Q4")
+    model.add_argument("--line2-days", type=int, help="days the second line ran; default all")
     add("alerts", _alerts, "raise alerts from every method's measurements")
     build = add("etl", _etl, "build the knowledge bundle from the registry, reports and plans")
     build.add_argument("--out", type=Path, default=Path("out/knowledge"))

@@ -1,0 +1,187 @@
+order,ga_id,name,listed_as,lon,lat
+1,998,Mount Boppy,care_maintenance,146.3161,-31.5618
+2,802,Paroo Station,care_maintenance,119.9419,-26.5179
+3,852,Portia,care_maintenance,140.4511,-31.4339
+4,741,Frasers,care_maintenance,119.3312,-31.237
+5,540,Bootu Creek,care_maintenance,134.1258,-18.6998
+6,1037,Nelson Bay River,care_maintenance,144.74,-41.17
+7,1048,Nolans Bore,developing,133.2386,-22.5938
+8,763,Bamboo Creek,care_maintenance,120.2117,-20.9307
+9,785,Blue Hills,care_maintenance,116.862,-29.1412
+10,625,Havieron,developing,122.6693,-21.7204
+11,544,Broadmeadow East,care_maintenance,148.1524,-21.8076
+12,926,Tarcoola,care_maintenance,134.53,-30.6971
+13,632,Jaguar,care_maintenance,121.1551,-28.4446
+14,553,Burra,developing,147.3844,-32.575
+15,582,Challenger,care_maintenance,133.5889,-29.8782
+16,693,Coyote,care_maintenance,128.8319,-19.8989
+17,712,Dogbolter-Coopers,care_maintenance,122.3421,-27.7208
+18,631,Jack Hills,care_maintenance,117.2414,-26.0523
+19,600,Cook,care_maintenance,148.8997,-23.7157
+20,1004,Mount Colin,care_maintenance,140.0445,-20.7759
+21,757,Axehandle,care_maintenance,119.3931,-31.3165
+22,764,Baneygo,care_maintenance,122.3123,-27.9637
+23,673,Hera,care_maintenance,146.3259,-32.1107
+24,648,Katanning ,developing,117.9065,-33.549
+25,699,Cyclone,developing,128.7322,-28.8171
+26,703,Dartbrook,care_maintenance,150.8586,-32.1937
+27,733,Finniss,care_maintenance,130.791,-12.695
+28,865,Red October,care_maintenance,122.4141,-29.2166
+29,714,Donald,developing,142.7815,-36.4992
+30,957,Lord Byron,developing,123.0439,-29.1312
+31,666,Lamb Creek,developing,118.8736,-22.8131
+32,1027,Mungana,care_maintenance,144.3825,-17.0991
+33,767,Battler,care_maintenance,119.3896,-31.3464
+34,864,Rebecca-Roe,developing,122.922,-30.347
+35,1001,Mount Carlton,care_maintenance,147.5619,-20.2716
+36,902,Sorby Hills ,developing,128.9827,-15.4494
+37,589,Cliffs,care_maintenance,120.5528,-27.3105
+38,606,Golden Dragon,care_maintenance,116.9578,-28.9841
+39,925,Tank South,care_maintenance,122.5802,-31.063
+40,681,Huandot,care_maintenance,131.1036,-13.0029
+41,725,Eneabba,developing,115.3032,-29.889
+42,1043,Nicholas Downs,care_maintenance,120.8943,-22.7739
+43,793,Osborne,care_maintenance,140.5736,-22.0939
+44,623,Halls Creek,care_maintenance,127.3567,-18.4096
+45,790,Boonanarring,care_maintenance,115.8346,-31.2237
+46,830,Wonawinta,care_maintenance,145.7322,-32.2181
+47,919,Sunrise,developing,147.4196,-32.7567
+48,1022,Mount Windarra,care_maintenance,122.233,-28.4852
+49,941,Uley 2,developing,135.7035,-34.7993
+50,857,Radio Hill,care_maintenance,116.8648,-20.9825
+51,909,Spargos Reward,developing,121.4687,-31.2362
+52,526,A1,care_maintenance,146.2031,-37.5005
+53,860,Ravensthorpe,care_maintenance,120.3963,-33.6421
+54,992,Moolart Well,care_maintenance,122.3479,-27.6112
+55,820,Widgiemooltha,care_maintenance,121.5641,-31.4947
+56,831,Wongawilli,care_maintenance,150.7357,-34.4749
+57,1002,Mount Cattlin,care_maintenance,120.038,-33.5624
+58,807,Peko Tailings,care_maintenance,134.285,-19.6754
+59,910,Spinifex Ridge,care_maintenance,120.1118,-20.8875
+60,972,Marda,care_maintenance,119.26,-30.2
+61,945,Venus,care_maintenance,120.704,-27.815
+62,903,Sorrel,care_maintenance,137.7435,-17.1932
+63,871,Riley Creek,care_maintenance,145.4114,-41.7447
+64,923,Tampia,care_maintenance,118.4517,-32.1624
+65,597,Comet,care_maintenance,118.0436,-27.5401
+66,1046,NiWest,developing,121.8072,-29.0405
+67,689,Cosmo Deeps,care_maintenance,131.3761,-13.5369
+68,921,Symes,care_maintenance,119.0651,-31.8343
+69,654,King Vol,care_maintenance,144.2496,-16.9363
+70,671,Hemi,developing,118.4277,-20.8634
+71,894,Sconi,developing,144.9544,-19.0269
+72,943,Union Reefs,care_maintenance,131.7905,-13.714
+73,845,Yendon,care_maintenance,143.98,-37.6572
+74,1025,Mulga Rock,developing,123.592,-29.9043
+75,1013,Mount Moss,care_maintenance,145.8471,-19.0858
+76,769,Beatons Creek,care_maintenance,120.4169,-21.8083
+77,948,Vivien,care_maintenance,120.5695,-27.9751
+78,947,Victoria,care_maintenance,119.4167,-31.3453
+79,661,Kundip,developing,120.2016,-33.6729
+80,968,Manna,developing,122.5373,-30.871
+81,746,Ginkgo-Crayfish-Snapper,care_maintenance,142.226,-33.3644
+82,756,Avonbank,developing,142.32,-36.62
+83,729,Eva,developing,140.1453,-20.1455
+84,667,Lanfranchi,care_maintenance,121.8429,-31.5055
+85,826,Windimurra,developing,118.53,-28.2916
+86,887,Saint Elmo,developing,141.875,-20.555
+87,762,Balranald,developing,143.4612,-34.4599
+88,1042,Newstan,care_maintenance,151.5769,-32.9758
+89,601,Cooks North,care_maintenance,137.1307,-33.1651
+90,1036,Nebo-Babel,developing,127.7274,-26.0954
+91,560,Cairn Hill,care_maintenance,135.1234,-29.2987
+92,527,Abel,care_maintenance,151.6211,-32.8184
+93,900,Siviour,developing,136.4283,-33.918
+94,978,Maxwells,care_maintenance,122.1989,-31.0809
+95,573,Cassini ,care_maintenance,121.6211,-31.7009
+96,829,Wonarah,developing,136.33,-19.8971
+97,955,Lighthouse,care_maintenance,144.1733,-18.3944
+98,956,Lindsay's Find,care_maintenance,121.6917,-30.3275
+99,612,Great Australia Complex,care_maintenance,140.5105,-20.7206
+100,929,Texas,care_maintenance,151.2905,-28.8305
+101,535,Ammaroo,developing,135.8348,-21.7921
+102,795,Paddy's Flat,care_maintenance,118.5022,-26.6181
+103,759,Balcooma,care_maintenance,144.713,-18.7718
+104,965,Maldon,care_maintenance,144.0731,-36.9849
+105,567,Capricorn Copper,care_maintenance,139.3632,-19.6949
+106,973,Mardie,developing,115.8847,-21.2507
+107,787,Bluff,care_maintenance,149.0639,-23.5205
+108,954,Liddell,care_maintenance,150.9999,-32.3916
+109,1009,Mount Keith,care_maintenance,120.5417,-27.2296
+110,766,Barbara,care_maintenance,139.8501,-20.4153
+111,592,Coburn,care_maintenance,114.127,-26.7038
+112,985,Millennium,care_maintenance,148.213,-22.025
+113,542,British King,care_maintenance,121.2437,-27.9404
+114,958,Lorena,care_maintenance,140.6487,-20.7187
+115,593,Cockatoo Island,care_maintenance,123.6071,-16.095
+116,963,Maggie Hays,care_maintenance,120.517,-32.2225
+117,716,Dubbo,developing,148.6182,-32.4453
+118,749,Golden Age-Wiluna,care_maintenance,120.246,-26.6018
+119,904,South Emu-Triton,care_maintenance,118.2669,-27.138
+120,721,Edna May,care_maintenance,118.6998,-31.2912
+121,525,Arrowsmith North,developing,115.1104,-29.5129
+122,877,Rocklands,care_maintenance,140.363,-20.6781
+123,740,Frances Creek,care_maintenance,131.85,-13.5642
+124,565,Cape Flattery,developing,145.33,-14.96
+125,1010,Mount Lyell,care_maintenance,145.5855,-42.061
+126,868,Richmond,developing,142.787,-20.45
+127,1018,Mount Todd,developing,132.102,-14.1387
+128,775,Beverley,care_maintenance,139.6051,-30.1904
+129,953,Leinster,care_maintenance,120.6972,-27.7889
+130,674,Hillgrove,developing,151.9009,-30.5745
+131,605,Cork Tree Well,developing,122.4044,-28.3386
+132,518,Angus Place,care_maintenance,150.199,-33.3492
+133,996,Morningstar,care_maintenance,146.2456,-37.5686
+134,1003,Mount Celia,care_maintenance,122.4979,-29.4596
+135,999,Mount Bundy,developing,131.4984,-12.917
+136,539,Angas,care_maintenance,138.9159,-35.2511
+137,1044,Nifty,developing,121.5709,-21.6549
+138,906,South Kambalda,care_maintenance,121.6613,-31.6278
+139,812,Warrawoona,care_maintenance,119.8923,-21.3355
+140,559,Cadoux,developing,117.193,-30.6772
+141,843,Yangibana,developing,116.1958,-23.8916
+142,1039,Newlands,care_maintenance,147.901,-21.2544
+143,675,Hillside,developing,137.8722,-34.5375
+144,552,Bungarra,care_maintenance,121.4661,-27.3971
+145,784,Blue Bar ,care_maintenance,119.7042,-21.399
+146,742,Gabanintha,developing,118.6463,-26.9676
+147,828,Wolfram Camp,care_maintenance,144.9694,-17.0845
+148,679,Hope Downs 2,developing,119.0963,-23.0378
+149,1045,Nimbus,care_maintenance,121.6479,-30.7887
+150,584,Charters Towers,care_maintenance,146.2666,-20.0757
+151,847,Pine Dale,care_maintenance,150.065,-33.297
+152,696,Cullen Valley,care_maintenance,150.0162,-33.2693
+153,676,Homestead,care_maintenance,121.2283,-30.5421
+154,754,Avebury,care_maintenance,145.2485,-41.9201
+155,594,Cock-eyed Bob,care_maintenance,122.1761,-31.0895
+156,818,Whim Creek,developing,117.8306,-20.8437
+157,564,Cannon,developing,121.7629,-30.8161
+158,969,Mannering,care_maintenance,151.5325,-33.1642
+159,918,Sulphur Springs,developing,119.2055,-21.147
+160,609,Goschen,developing,143.5316,-35.5599
+161,598,Comet Vale,care_maintenance,121.131,-29.9549
+162,555,Butcherbird-Yanneri,developing,119.683,-24.367
+163,707,DeGrussa,care_maintenance,119.3281,-25.5406
+164,1005,Mount Garnet,care_maintenance,145.1126,-17.6849
+165,637,Jervois,developing,136.267,-22.6594
+166,848,Pinnacles,developing,141.329,-32.052
+167,870,Ridgeway,care_maintenance,148.9759,-33.4353
+168,656,Kirkalocka,care_maintenance,117.762,-28.675
+169,813,Warrego,care_maintenance,133.8237,-19.4448
+170,550,Browns Range,developing,128.9398,-18.8595
+171,982,Merlin,care_maintenance,140.4931,-21.6533
+172,950,Wallace North ,care_maintenance,140.754,-20.8362
+173,776,Beyondie,care_maintenance,120.32,-24.77
+174,578,Cawse,care_maintenance,121.1485,-30.3689
+175,975,Matilda,care_maintenance,120.2149,-26.7575
+176,1049,Northern Operations,care_maintenance,121.6514,-31.169
+177,911,Spotted Quoll,care_maintenance,119.6778,-32.4782
+178,778,Black Swan,care_maintenance,121.652,-30.3934
+179,519,Ant Hill,care_maintenance,120.595,-22.0909
+180,1023,Mountain of Light,care_maintenance,138.4513,-30.5789
+181,670,Hellyer,care_maintenance,145.7221,-41.5746
+182,618,Grosvenor,care_maintenance,147.9927,-21.8732
+183,736,Flying Fox,care_maintenance,119.689,-32.4185
+184,809,Penny's Find,care_maintenance,121.8745,-30.5326
+185,981,Menzies,developing,121.028,-29.7034
+186,884,Rover 1,developing,133.6567,-20.0021

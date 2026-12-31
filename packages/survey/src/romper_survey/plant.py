@@ -10,11 +10,19 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import yaml
 from romper_core.registry import ALWAYS
 
 BASES = ("planned", "assumed", "derived", "reported")  # later ones win over earlier ones
 STREAMS = ("ore", "waste", "tailings", "water", "product")
+GRAMS_PER_OUNCE = 31.1035
+DAYS_A_YEAR = 365
+DRAWS = 20_000
+SEED = 1
+BAND = (5, 50, 95)  # percentiles reported for every result
+
+Values = dict[str, Any]  # one number or one array of draws for each input
 
 
 @dataclass(frozen=True)
@@ -32,12 +40,27 @@ class Fact:
 
 
 @dataclass(frozen=True)
+class Estimate:
+    """One uncertain input: its range, how good it is, and what could narrow it."""
+
+    low: float
+    mode: float
+    high: float
+    unit: str
+    basis: str
+    watch: str
+    source: str = ""
+    note: str = ""
+
+
+@dataclass(frozen=True)
 class Plant:
     site: str
     sources: dict[str, dict[str, str]]
     elements: dict[str, dict[str, str]]
     flows: list[dict[str, str]]
     facts: list[Fact]
+    inputs: dict[str, Estimate]
 
     def current(self, on: str, known: str = ALWAYS) -> dict[tuple[str, str], Fact]:
         """The best fact for each attribute on a date, using only what was published by `known`.
@@ -74,7 +97,13 @@ def load(folder: Path, site: str) -> Plant:
     for flow in raw["flows"]:
         if flow["stream"] not in STREAMS or not {flow["from"], flow["to"]} <= set(elements):
             raise ValueError(f"{site}: bad flow {flow}")
-    return Plant(site, sources, elements, raw["flows"], facts)
+    inputs = {name: Estimate(**e) for name, e in raw.get("inputs", {}).items()}
+    for name, e in inputs.items():
+        if not e.low <= e.mode <= e.high or e.basis not in BASES:
+            raise ValueError(f"{site}: bad range or basis for {name}")
+        if e.source and e.source not in sources:
+            raise ValueError(f"{site}: unknown source for {name}")
+    return Plant(site, sources, elements, raw["flows"], facts, inputs)
 
 
 def quarter_days(quarter: str) -> list[str]:
@@ -102,3 +131,48 @@ def envelope(plant: Plant, quarter: str, known: str = ALWAYS) -> tuple[float, fl
                 top = high if high and high.basis == "reported" else low
                 most += float(top.value) * 1000 / 365
     return hard, most
+
+
+def balance(v: Values, days: int, line2_days: int) -> Values:
+    """Follow ore through the plant: tonnes milled, gold poured, and how far the dam rises.
+
+    A gold plant turns nearly all its ore into tailings. The rise applies only while all
+    tailings go to the first dam, so it is an upper limit once the second is in use.
+    """
+    blended = 1 / (
+        (1 - v["oxide_share"]) / v["hard_capacity"] + v["oxide_share"] / v["soft_capacity"]
+    )
+    first = blended * v["running"] * days
+    second = v["line2_capacity"] * v["line2_running"] * line2_days
+    ore_kt = (first + second) * 1000 / DAYS_A_YEAR
+    return {
+        "ore_kt": ore_kt,
+        "gold_koz": ore_kt * v["grade"] * v["recovery"] / GRAMS_PER_OUNCE,
+        "rise_m": ore_kt / 1000 / v["dry_density"] / v["beach_area"],
+    }
+
+
+def draw(plant: Plant) -> Values:
+    rng = np.random.default_rng(SEED)
+    return {
+        name: np.full(DRAWS, e.mode)
+        if e.low == e.high
+        else rng.triangular(e.low, e.mode, e.high, DRAWS)
+        for name, e in plant.inputs.items()
+    }
+
+
+def simulate(plant: Plant, days: int, line2_days: int) -> dict[str, list[float]]:
+    """Low, middle and high of each result: nine draws in ten fall between low and high."""
+    results = balance(draw(plant), days, line2_days)
+    return {name: [float(x) for x in np.percentile(r, BAND)] for name, r in results.items()}
+
+
+def swings(plant: Plant, days: int, line2_days: int) -> dict[str, dict[str, float]]:
+    """How far each result moves when one input goes from its low to its high."""
+    middle = {name: e.mode for name, e in plant.inputs.items()}
+    out: dict[str, dict[str, float]] = {}
+    for name, e in plant.inputs.items():
+        low, high = (balance(middle | {name: x}, days, line2_days) for x in (e.low, e.high))
+        out[name] = {k: float(high[k] - low[k]) for k in low}
+    return out

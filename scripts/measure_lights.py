@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 import requests
-from night_lights import CMR, COLLECTION, light
+from night_lights import CMR, COLLECTION, lights
 
 OUT = Path("data/measurements/night-lights.csv")
 WORKERS = 6
@@ -41,18 +41,16 @@ def give_up(*_) -> None:
 
 def read(jobs):
     signal.signal(signal.SIGALRM, give_up)
-    rows = []
-    for job in jobs:
-        for _ in range(3):
-            signal.alarm(SECONDS)
-            try:
-                rows.append(light(job))
-                break
-            except TimeoutError:
-                continue
-            finally:
-                signal.alarm(0)
-    return [r for r in rows if r]
+    for _ in range(3):
+        signal.alarm(SECONDS)
+        try:
+            return lights(jobs)
+        except TimeoutError:
+            continue
+        finally:
+            signal.alarm(0)
+    print(f"{jobs[0][3]} {len(jobs)} mines failed: too slow")
+    return []
 
 
 def main() -> None:
